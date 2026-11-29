@@ -2099,3 +2099,39 @@ def test_html_job_link_with_only_a_button_text_takes_its_title_from_the_link():
         ("International service engineer", "https://www.hobre.com/vacancies/international-service-engineer"),
         ("Process Engineer Analysers", "https://www.hobre.com/vacancies/process-engineer"),
     ]
+
+
+from jobwatch.fetch import RobotsRules  # noqa: E402
+
+
+def test_robots_rules_follow_the_standard_not_urllib_robotparser():
+    ua = "jobwatch/1.0 (personal job alert script)"
+    # Avature (koch.avature.net): the longest match wins, so "Allow: /*/careers" beats "Disallow: /"
+    avature = RobotsRules("User-agent: *\nAllow: /$\nAllow: /careers\nDisallow: /careers/*qtvc=\n"
+                          "Allow: /*/careers\nDisallow: /*/careers/*qtvc=\nDisallow: /\n", ua)
+    assert avature.can_fetch("https://koch.avature.net/en_US/careers/SearchJobs")
+    assert avature.can_fetch("https://koch.avature.net/")
+    assert not avature.can_fetch("https://koch.avature.net/en_US/careers/SearchJobs?a=1&qtvc=x")
+    assert not avature.can_fetch("https://koch.avature.net/other")
+    # chane.eu: "?" is a literal character - only the page with a query is disallowed
+    chane = RobotsRules("User-agent: *\nDisallow: /wp-json/\nDisallow: /nl/vacatures/?\n\n"
+                        "User-agent: GPTBot\nDisallow: /\n", ua)
+    assert chane.can_fetch("https://chane.eu/nl/vacatures/")
+    assert not chane.can_fetch("https://chane.eu/nl/vacatures/?page=2")
+    assert not chane.can_fetch("https://chane.eu/wp-json/x")
+    # wildcards that urllib.robotparser ignored are honoured; a group for our own name wins
+    assert not RobotsRules("User-agent: *\nDisallow: /*?\n", ua).can_fetch("https://x.com/jobs?country=BE")
+    assert not RobotsRules("User-agent: *\nDisallow: /*$\n", ua).can_fetch("https://www.tprc.nl/")
+    own = RobotsRules("User-agent: *\nAllow: /\n\nUser-agent: jobwatch\nDisallow: /jobs\n", ua)
+    assert not own.can_fetch("https://x.com/jobs/1") and own.can_fetch("https://x.com/about")
+    assert RobotsRules("User-agent: *\nDisallow:\n", ua).can_fetch("https://x.com/a")
+
+
+def test_html_skips_avature_apply_step_and_back_links():
+    html = """<main>
+      <a href="https://jobs.totalenergies.com/en_US/careers/Home">&lt; Back</a>
+      <a href="https://jobs.totalenergies.com/en_US/careers/JobDetail/Laborant/84744">Laborant</a>
+      <a href="https://jobs.totalenergies.com/en_US/careers/ApplicationMethods?jobId=84744">En US</a>
+    </main>"""
+    jobs = parse_html_jobs(html, "https://jobs.totalenergies.com/en_US/careers/SearchJobs", "TotalEnergies")
+    assert [j.title for j in jobs] == ["Laborant"]

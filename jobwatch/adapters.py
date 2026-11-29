@@ -733,7 +733,11 @@ NAV_WORDS = {
     "solliciteren", "read more", "lees meer", "meer info", "more", "home", "next", "previous",
     "volgende", "vorige", "login", "sign in", "inloggen", "job alert", "job alerts",
     "open sollicitatie", "open application", "students", "graduates", "werken bij",
+    "back", "< back", "« back",
 }
+# Avature job searches (koch.avature.net, jobs.totalenergies.com) put a language-named
+# "En US" link to each job's apply step next to the job: the job is its JobDetail link
+_APPLY_STEP_RE = re.compile(r"/ApplicationMethods/?$", re.I)
 
 
 HOMERUN_JOB_RE = re.compile(r"^/[a-z0-9][a-z0-9-]*[a-z0-9](?:/[a-z]{2})?/?$", re.I)
@@ -803,7 +807,8 @@ def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
         if absolute.rstrip("/") == base_url.rstrip("/"):
             continue
         parts = urlsplit(absolute)
-        if _is_filter_link(parts, base_url) or _ALERT_PATH_RE.search(parts.path):
+        if (_is_filter_link(parts, base_url) or _ALERT_PATH_RE.search(parts.path)
+                or _APPLY_STEP_RE.search(parts.path)):
             continue
         homerun_job = homerun and parts.netloc == urlsplit(base_url).netloc and HOMERUN_JOB_RE.match(parts.path)
         jobtoolz_job = (jobtoolz and parts.netloc == urlsplit(base_url).netloc and

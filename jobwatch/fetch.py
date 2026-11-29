@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 import logging
+import re
 import time
-import urllib.robotparser
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 import requests
 
@@ -15,6 +15,60 @@ log = logging.getLogger(__name__)
 
 class RobotsDisallowed(Exception):
     pass
+
+
+class RobotsRules:
+    """robots.txt read the standard way (RFC 9309, as Google does): `*` and `$` wildcards,
+    the longest matching rule wins, Allow wins a tie, `?` is an ordinary character.
+
+    Python's urllib.robotparser (3.12, as on the GitHub runners) has no wildcards and takes
+    the first rule that matches, and it turns "Disallow: /jobs/?" into "Disallow: /jobs/".
+    So it refused pages a site allows (koch.avature.net: "Allow: /*/careers" before
+    "Disallow: /"; chane.eu: "Disallow: /nl/vacatures/?"), and it let through URLs a
+    site disallows with a wildcard ("Disallow: /*?").
+    """
+
+    def __init__(self, text: str, user_agent: str):
+        groups: list[tuple[list[str], list[tuple[bool, str]]]] = []
+        agents: list[str] = []
+        rules: list[tuple[bool, str]] | None = None
+        for raw in text.splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if ":" not in line:
+                continue
+            key, value = (p.strip() for p in line.split(":", 1))
+            key = key.lower()
+            if key == "user-agent":
+                if rules is not None:  # a new group starts
+                    agents, rules = [], None
+                agents.append(value.lower())
+            elif key in ("allow", "disallow") and agents:
+                if rules is None:
+                    rules = []
+                    groups.append((agents, rules))
+                if value:  # an empty Disallow allows everything
+                    rules.append((key == "allow", value))
+        token = user_agent.split("/", 1)[0].strip().lower()
+        own = [r for a, r in groups if token in a]
+        chosen = own or [r for a, r in groups if "*" in a]
+        self.rules = [(allow, _robots_regex(p), len(p)) for r in chosen for allow, p in r]
+
+    def can_fetch(self, url: str) -> bool:
+        parts = urlsplit(url)
+        path = unquote(parts.path or "/") + (f"?{unquote(parts.query)}" if parts.query else "")
+        if path == "/robots.txt":
+            return True
+        best_len, allowed = -1, True
+        for allow, rx, length in self.rules:
+            if rx.match(path) and (length > best_len or (length == best_len and allow)):
+                best_len, allowed = length, allow
+        return allowed
+
+
+def _robots_regex(pattern: str) -> re.Pattern:
+    end = pattern.endswith("$")
+    body = unquote(pattern[:-1] if end else pattern)
+    return re.compile(".*".join(re.escape(part) for part in body.split("*")) + ("$" if end else ""))
 
 
 # Some sites (Akamai/Cloudflare bot rules) refuse non-browser identities with 403/406.
@@ -45,7 +99,7 @@ class Fetcher:
                 "Accept-Language": "en-GB,en;q=0.9,nl;q=0.8",
             }
         )
-        self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
+        self._robots: dict[str, RobotsRules | None] = {}
         self._last_request = 0.0
         self.allow_render = allow_render
         self._pw = None
@@ -65,18 +119,16 @@ class Fetcher:
         parts = urlsplit(url)
         base = f"{parts.scheme}://{parts.netloc}"
         if base not in self._robots:
-            rp = urllib.robotparser.RobotFileParser()
             try:
                 resp = self.session.get(base + "/robots.txt", timeout=10)
                 if resp.status_code == 200:
-                    rp.parse(resp.text.splitlines())
-                    self._robots[base] = rp
+                    self._robots[base] = RobotsRules(resp.text, self.settings.user_agent)
                 else:
                     self._robots[base] = None  # no robots.txt -> allowed
             except requests.RequestException:
                 self._robots[base] = None
         rp = self._robots[base]
-        if rp is not None and not rp.can_fetch(self.settings.user_agent, url):
+        if rp is not None and not rp.can_fetch(url):
             raise RobotsDisallowed(f"robots.txt disallows {url}")
 
     # ------------------------------------------------------------------- API
