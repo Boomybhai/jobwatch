@@ -621,8 +621,9 @@ def title_from_url(url: str) -> str:
         cand = " ".join(words)
         if len(cand) > len(best) and len(words) >= 2:
             best = cand
-    if not best and segs:
-        best = segs[-1]
+    if not best and segs:  # one-word slug: "projectmanager-1" -> "Projectmanager"
+        last = re.sub(r"\.(html?|aspx|php)$", "", segs[-1], flags=re.I)
+        best = " ".join(w for w in re.split(r"[-_+]|%20", last) if w and not ID_TOKEN_RE.match(w)) or segs[-1]
     return best[:1].upper() + best[1:]
 
 
@@ -768,6 +769,8 @@ def _is_jobtoolz(soup, base_url: str) -> bool:
 CTA_ONLY = {"apply", "apply now", "apply here", "solliciteer", "solliciteer nu", "solliciteren", "read more",
             "lees meer", "bekijk vacature", "bekijk deze vacature", "view job", "view vacancy", "voir l'offre"}
 _CTA_SQUASHED = {re.sub(r"\s+", "", c) for c in CTA_ONLY}
+_JOB_CTA_SQUASHED = {re.sub(r"\s+", "", c) for c in
+                     ("bekijk vacature", "bekijk deze vacature", "view job", "view vacancy", "voir l'offre")}
 _LETTER_SPACED_RE = re.compile(r"^(?:\S ){3,}\S$")  # "A p p l y N o w" (one element per letter)
 _LISTING_SEG_RE = re.compile(r"^(jobs?|vacatures?|vacanc(y|ies)|careers?|carriere|werken-bij|positions?|openings?)$", re.I)
 
@@ -813,7 +816,11 @@ def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
         homerun_job = homerun and parts.netloc == urlsplit(base_url).netloc and HOMERUN_JOB_RE.match(parts.path)
         jobtoolz_job = (jobtoolz and parts.netloc == urlsplit(base_url).netloc and
                         JOBTOOLZ_JOB_RE.match(parts.path) and not JOBTOOLZ_NOT_JOBS.search(parts.path))
-        if not homerun_job and not jobtoolz_job and not JOBLINK_RE.search(parts.path + "?" + parts.query):
+        # a "Bekijk vacature" / "View job" button names a job whatever its link looks like
+        # (HKB: /nl/projectmanager-1); "Read more" alone does not
+        job_button = cta and squashed in _JOB_CTA_SQUASHED and parts.netloc == urlsplit(base_url).netloc
+        if (not homerun_job and not jobtoolz_job and not job_button
+                and not JOBLINK_RE.search(parts.path + "?" + parts.query)):
             continue
         if homerun_job:  # /operator/en and /operator are the same job
             absolute = f"{parts.scheme}://{parts.netloc}" + re.sub(r"/[a-z]{2}/?$", "", parts.path.rstrip("/"))

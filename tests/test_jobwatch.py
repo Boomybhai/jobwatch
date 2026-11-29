@@ -2135,3 +2135,19 @@ def test_html_skips_avature_apply_step_and_back_links():
     </main>"""
     jobs = parse_html_jobs(html, "https://jobs.totalenergies.com/en_US/careers/SearchJobs", "TotalEnergies")
     assert [j.title for j in jobs] == ["Laborant"]
+
+
+def test_html_bekijk_vacature_button_counts_even_on_a_plain_link():
+    # HKB Boiler Solutions: jobs live at /nl/<slug>, next to product pages at /nl/<slug>
+    html = """<main>
+      <a href="/nl/e-boiler">E-Boiler</a>
+      <div><h3>Projectmanager</h3><a href="/nl/projectmanager-1">Bekijk vacature</a></div>
+      <div><h3>Sales medewerker</h3><a href="/nl/sales-medewerker">Bekijk vacature</a></div>
+      <a href="/nl/hybride-ketel">Read more</a>
+      <a href="https://other.example/nl/x">Bekijk vacature</a>
+    </main>"""
+    jobs = parse_html_jobs(html, "https://hkbboiler.com/nl/vacatures", "HKB")
+    assert [(j.title, j.url) for j in jobs] == [
+        ("Projectmanager", "https://hkbboiler.com/nl/projectmanager-1"),
+        ("Sales medewerker", "https://hkbboiler.com/nl/sales-medewerker"),
+    ]
