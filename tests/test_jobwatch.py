@@ -2068,3 +2068,16 @@ def test_rediscover_when_a_discovered_page_breaks():
     assert not _should_rediscover(c, moved, CheckResult(moved))  # empty html page: no re-discovery each run
     assert _should_rediscover(c, feed, CheckResult(feed))        # empty job-system feed: look again
     assert not _should_rediscover(c, feed, CheckResult(feed, jobs=[Job(company="x", title="t", url="u", id="u")]))
+
+
+def test_html_skips_filter_and_alert_links_on_the_listing_page():
+    # Ennatuurlijk: field/region filter links point back to the vacancies page itself
+    html = """<main>
+      <a href="/werken-bij/vacatures-ennatuurlijk?f%5B0%5D=field%3A254">Techniek</a>
+      <a href="/werken-bij/vacatures-ennatuurlijk?f%5B0%5D=region%3A227">Middenmeer</a>
+      <a href="/werken-bij/vacatures-ennatuurlijk/vacature-alert">Vacature-alert aanmaken</a>
+      <a href="/werken-bij/strategisch-assetmanager">Strategisch Assetmanager</a>
+      <a href="/werken-bij/vacatures-ennatuurlijk?id=123">Procesingenieur Warmte</a>
+    </main>"""
+    jobs = parse_html_jobs(html, "https://ennatuurlijk.nl/werken-bij/vacatures-ennatuurlijk", "Ennatuurlijk")
+    assert [j.title for j in jobs] == ["Strategisch Assetmanager", "Procesingenieur Warmte"]

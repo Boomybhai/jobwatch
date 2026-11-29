@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import re
-from urllib.parse import parse_qs, urlencode, urljoin, urlsplit
+from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlsplit
 
 import requests
 
@@ -711,6 +711,20 @@ JOBLINK_RE = re.compile(
     r"(job|jobs|vacat|vacanc|position|opening|requisition|stelle|phd-project|/o/|/vacature|careers?[^/]*/[^/?]+/?(?:\?|$)|werken-?bij[^/]*/[^/?]+/?(?:\?|$)|join-?us/[^/?]+/?(?:\?|$)|offres?-(?:d-?)?emplois?/[^/?]+/?(?:\?|$)|/offers?/[^/?]+/?(?:\?|$)|/banen/[^/?]+)",
     re.I,
 )
+# a link back to the listing page itself that only sets filters or paging
+# ("…/vacatures?f[0]=field:254", "?region=…&page=2") is not a job; "?id=123" can be
+_ID_PARAM_RE = re.compile(r"(^|_)(id|job|jobid|vacancy|vacature|vacatureid|req|reqid|position|positionid|ref)$", re.I)
+_ALERT_PATH_RE = re.compile(r"(?:job|vacature|vacancy)[-_]?alerts?/?$", re.I)
+
+
+def _is_filter_link(parts, base_url: str) -> bool:
+    base = urlsplit(base_url)
+    if parts.netloc != base.netloc or parts.path.rstrip("/") != base.path.rstrip("/") or not parts.query:
+        return False
+    keys = [k for k, _ in parse_qsl(parts.query, keep_blank_values=True)]
+    return not any(_ID_PARAM_RE.search(k) for k in keys)
+
+
 # "Read more" button text inside a job card link: "Ingénieur fiabilité Voir l'offre" -> the title
 CTA_TAIL_RE = re.compile(r"\s+(?:voir l['’]offre|read more|view job|view vacancy|lees meer|bekijk vacature|meer info)\s*$", re.I)
 NAV_WORDS = {
@@ -776,6 +790,8 @@ def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
         if absolute.rstrip("/") == base_url.rstrip("/"):
             continue
         parts = urlsplit(absolute)
+        if _is_filter_link(parts, base_url) or _ALERT_PATH_RE.search(parts.path):
+            continue
         homerun_job = homerun and parts.netloc == urlsplit(base_url).netloc and HOMERUN_JOB_RE.match(parts.path)
         jobtoolz_job = (jobtoolz and parts.netloc == urlsplit(base_url).netloc and
                         JOBTOOLZ_JOB_RE.match(parts.path) and not JOBTOOLZ_NOT_JOBS.search(parts.path))
