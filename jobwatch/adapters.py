@@ -760,6 +760,14 @@ def _is_jobtoolz(soup, base_url: str) -> bool:
     return False
 
 
+# link text that is only a button: the job's title then comes from its link
+CTA_ONLY = {"apply", "apply now", "apply here", "solliciteer", "solliciteer nu", "solliciteren", "read more",
+            "lees meer", "bekijk vacature", "bekijk deze vacature", "view job", "view vacancy", "voir l'offre"}
+_CTA_SQUASHED = {re.sub(r"\s+", "", c) for c in CTA_ONLY}
+_LETTER_SPACED_RE = re.compile(r"^(?:\S ){3,}\S$")  # "A p p l y N o w" (one element per letter)
+_LISTING_SEG_RE = re.compile(r"^(jobs?|vacatures?|vacanc(y|ies)|careers?|carriere|werken-bij|positions?|openings?)$", re.I)
+
+
 def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
     soup = BeautifulSoup(html, "lxml")
     homerun = _is_homerun(soup, base_url)
@@ -770,11 +778,14 @@ def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
     for tag in soup(["script", "style", "noscript", "header", "footer", "nav"]):
         tag.decompose()
     jobs: dict[str, Job] = {}
+    from_cta: set[str] = set()
     for a in soup.find_all("a", href=True):
         href = a["href"].strip()
         if href.startswith(("mailto:", "tel:", "javascript:", "#")):
             continue
         text = " ".join(a.get_text(" ", strip=True).split())
+        if _LETTER_SPACED_RE.match(text):
+            text = " ".join(a.get_text("").split()) or text
         if not text:
             text = (a.get("title") or a.get("aria-label") or "").strip()
         # a whole card inside the link (title + teaser text): the heading in it is the job title
@@ -784,7 +795,9 @@ def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
         if head_text != text and 6 <= len(head_text) <= 140 and head_text.lower() not in NAV_WORDS:
             text = head_text
         text = CTA_TAIL_RE.sub("", text)
-        if not (6 <= len(text) <= 140) or text.lower() in NAV_WORDS:
+        squashed = re.sub(r"[\s.!>»→]+", "", text.lower())
+        cta = squashed in _CTA_SQUASHED
+        if not cta and (not (6 <= len(text) <= 140) or text.lower() in NAV_WORDS):
             continue
         absolute = urljoin(base_url, href).split("#")[0]
         if absolute.rstrip("/") == base_url.rstrip("/"):
@@ -799,6 +812,19 @@ def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
             continue
         if homerun_job:  # /operator/en and /operator are the same job
             absolute = f"{parts.scheme}://{parts.netloc}" + re.sub(r"/[a-z]{2}/?$", "", parts.path.rstrip("/"))
+        if cta:
+            last = [x for x in parts.path.split("/") if x][-1:] or [""]
+            if not last[0] or _LISTING_SEG_RE.match(last[0]):
+                continue
+            if absolute in jobs:
+                continue  # a real title for this link was already found
+            jobs[absolute] = Job(company=company, title=title_from_url(absolute), url=absolute, id=absolute)
+            from_cta.add(absolute)
+            continue
+        if absolute in from_cta:  # the button came first; the card's own title link is better
+            from_cta.discard(absolute)
+            jobs[absolute] = Job(company=company, title=text, url=absolute, id=absolute)
+            continue
         jobs.setdefault(absolute, Job(company=company, title=text, url=absolute, id=absolute))
     return list(jobs.values())
 

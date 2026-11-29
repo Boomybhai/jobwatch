@@ -2081,3 +2081,21 @@ def test_html_skips_filter_and_alert_links_on_the_listing_page():
     </main>"""
     jobs = parse_html_jobs(html, "https://ennatuurlijk.nl/werken-bij/vacatures-ennatuurlijk", "Ennatuurlijk")
     assert [j.title for j in jobs] == ["Strategisch Assetmanager", "Procesingenieur Warmte"]
+
+
+def test_html_job_link_with_only_a_button_text_takes_its_title_from_the_link():
+    # Hobré: the only link to each job is an "Apply Now" button (letters animated one by one)
+    html = """<main>
+      <div><div>Engineer</div><a href="/vacancies/engineer"><div>A p p l y N o w</div></a></div>
+      <div><div>International Service Engineer</div>
+           <a href="/vacancies/international-service-engineer">Apply Now</a></div>
+      <a href="/vacancies/">Apply now</a>
+      <a href="/vacancies/process-engineer">Read more</a>
+      <a href="/vacancies/process-engineer">Process Engineer Analysers</a>
+    </main>"""
+    jobs = parse_html_jobs(html, "https://www.hobre.com/career", "Hobré")
+    assert [(j.title, j.url) for j in jobs] == [
+        ("Engineer", "https://www.hobre.com/vacancies/engineer"),
+        ("International service engineer", "https://www.hobre.com/vacancies/international-service-engineer"),
+        ("Process Engineer Analysers", "https://www.hobre.com/vacancies/process-engineer"),
+    ]
