@@ -1074,6 +1074,7 @@ from jobwatch.filters import location_verdict, resolve_location  # noqa: E402
         ("Scientist - Cell Culture in San Diego, California, Stati Uniti d'America", "", "u", "drop"),
         ("St Louis Digital and Automation Project Engineer MO", "", "u", "drop"),
         ("Shanghai Mechanical Engineer", "", "u", "drop"),
+        ("Esenyurt R&D Specialist", "", "https://careers.nitto.com/EMEA/job/Esenyurt-R&D-Specialist/1/", "drop"),
         # only the link says where (Workday)
         ("Chemical Engineer", "", "https://x.wd3.myworkdayjobs.com/C/job/Veldhoven-Netherlands/CE_1", "keep"),
         ("Chemical Engineer", "", "https://x.wd3.myworkdayjobs.com/C/job/Houston-Texas/CE_1", "drop"),

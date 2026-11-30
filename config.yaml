@@ -1266,6 +1266,8 @@ foreign_location_keywords:
   - iceland
   - turkey
   - türkiye
+  - istanbul
+  - esenyurt  # Istanbul district; SuccessFactors links put it first ("Esenyurt-R&D-Specialist")
   - russia
   - ukraine
   - serbia
