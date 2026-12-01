@@ -727,6 +727,13 @@ def test_title_from_url_strips_ids():
     assert title_from_url("https://x.com/vacatures/procestechnoloog-geleen.html") == "Procestechnoloog geleen"
 
 
+def test_title_from_url_decodes_percent_escapes():
+    # SuccessFactors sitemaps (Caldic) put accented letters and brackets in the slug, percent-encoded
+    from jobwatch.adapters import title_from_url
+    url = "https://careers.caldic.com/job/S%C3%A3o-Paulo-Application-Specialist-%28Food%29/137694725/"
+    assert title_from_url(url) == "São Paulo Application Specialist (Food)"
+
+
 def test_lever_and_personio_adapters():
     from jobwatch.adapters import check_company
     f = SiteFetcher({"https://acme.jobs.personio.de/xml?language=en":

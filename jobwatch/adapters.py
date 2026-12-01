@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import logging
 import re
-from urllib.parse import parse_qs, parse_qsl, urlencode, urljoin, urlsplit
+from urllib.parse import parse_qs, parse_qsl, unquote, urlencode, urljoin, urlsplit
 
 import requests
 
@@ -624,6 +624,7 @@ def title_from_url(url: str) -> str:
     if not best and segs:  # one-word slug: "projectmanager-1" -> "Projectmanager"
         last = re.sub(r"\.(html?|aspx|php)$", "", segs[-1], flags=re.I)
         best = " ".join(w for w in re.split(r"[-_+]|%20", last) if w and not ID_TOKEN_RE.match(w)) or segs[-1]
+    best = unquote(best)  # "S%C3%A3o-Paulo-%28SP%29" -> "São Paulo (SP)"
     return best[:1].upper() + best[1:]
 
 
