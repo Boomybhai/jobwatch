@@ -2170,3 +2170,14 @@ def test_enabled_laptop_is_skipped_only_on_github_actions(tmp_path, monkeypatch)
     assert [c.name for c in load_companies(p) if c.enabled] == ["B"]
     monkeypatch.delenv("GITHUB_ACTIONS")
     assert [c.name for c in load_companies(p) if c.enabled] == ["A", "B"]
+
+
+def test_longer_include_phrase_beats_excluded_word():
+    from jobwatch.config import Settings
+    from jobwatch.filters import title_ok
+    from jobwatch.models import Job
+    s = Settings(include_keywords=["product developer", "engineer"], exclude_keywords=["developer", "senior"])
+    ok = lambda t: title_ok(Job(company="x", title=t, url="u"), s)  # noqa: E731
+    assert ok("Junior Product Developer Food")
+    assert not ok("Software Developer")
+    assert not ok("Senior Product Developer")  # "senior" has no include phrase that wins over it

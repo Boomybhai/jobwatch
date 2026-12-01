@@ -99,7 +99,12 @@ def _domain_country(url: str) -> bool:
 def title_ok(job: Job, settings: Settings) -> bool:
     title = job.title.lower()
     if settings.exclude_keywords and _contains_any(title, settings.exclude_keywords):
-        return False
+        # a longer include phrase that contains the excluded word wins:
+        # "product developer" is wanted although "developer" (software) is excluded
+        hits = [w for w in settings.exclude_keywords if _contains_any(title, [w])]
+        if not all(_contains_any(title, [i for i in settings.include_keywords if i != w and _contains_any(i, [w])])
+                   for w in hits):
+            return False
     if settings.include_keywords and not _contains_any(title, settings.include_keywords):
         return False
     return True

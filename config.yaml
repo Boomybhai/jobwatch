@@ -380,6 +380,11 @@ include_keywords:
   - research associate
   - r&d technologist
   - r&d technoloog
+  - researcher
+  - onderzoeker
+  - research assistant
+  - research and development
+  - onderzoek en ontwikkeling
 # ...and NONE of these words.
 exclude_keywords:
   - senior
