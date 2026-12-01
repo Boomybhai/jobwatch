@@ -131,6 +131,7 @@ Anyone who knows the topic name can read it, so don't use your real name alone.
 | Only check the big employers                  | Set `min_priority: High` in `config.yaml` |
 | Add a company                                 | Add a row to `companies.csv`. Only `name` and `url` are required |
 | Stop checking a company                       | Set `enabled` to `no` |
+| Check a company only on your laptop/PC        | Set `enabled` to `laptop` (skipped on GitHub Actions, e.g. Workday sites that block GitHub) |
 | A page shows 0 jobs                           | Open it in your browser. If the jobs only appear after it loads, set `render` to `always`. If there's a better jobs-list URL, put that in `url` |
 | See which method each company uses            | `python -m jobwatch list` |
 | Test one company without sending anything     | `python -m jobwatch run --only "tata" --dry-run -v` |

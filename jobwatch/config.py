@@ -10,6 +10,16 @@ import yaml
 from .models import Company
 
 TRUE = {"yes", "y", "true", "1"}
+# enabled=laptop: check on the PC/laptop, skip on GitHub Actions (sites such as Workday block the runners)
+LAPTOP_ONLY = {"laptop", "pc", "local"}
+
+
+def _enabled(value: str) -> bool:
+    import os
+    v = (value or "yes").strip().lower()
+    if v in LAPTOP_ONLY:
+        return os.environ.get("GITHUB_ACTIONS", "").lower() != "true"
+    return v in TRUE
 
 
 @dataclass
@@ -70,7 +80,7 @@ def load_companies(path: str | Path) -> list[Company]:
                     priority=(row.get("priority") or "").strip(),
                     group=(row.get("group") or "").strip(),
                     link_type=(row.get("link_type") or "").strip(),
-                    enabled=(row.get("enabled") or "yes").strip().lower() in TRUE and bool(url),
+                    enabled=_enabled(row.get("enabled") or "yes") and bool(url),
                     adapter=(row.get("adapter") or "auto").strip().lower() or "auto",
                     render=(row.get("render") or "auto").strip().lower() or "auto",
                     note=(row.get("note") or "").strip(),

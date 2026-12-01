@@ -2159,3 +2159,14 @@ def test_html_bekijk_vacature_button_counts_even_on_a_plain_link():
         ("Projectmanager", "https://hkbboiler.com/nl/projectmanager-1"),
         ("Sales medewerker", "https://hkbboiler.com/nl/sales-medewerker"),
     ]
+
+
+def test_enabled_laptop_is_skipped_only_on_github_actions(tmp_path, monkeypatch):
+    from jobwatch.config import load_companies
+    p = tmp_path / "companies.csv"
+    p.write_text("name,url,enabled\nA,https://a.example/jobs,laptop\nB,https://b.example/jobs,yes\n"
+                 "C,https://c.example/jobs,no\n", encoding="utf-8")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    assert [c.name for c in load_companies(p) if c.enabled] == ["B"]
+    monkeypatch.delenv("GITHUB_ACTIONS")
+    assert [c.name for c in load_companies(p) if c.enabled] == ["A", "B"]
