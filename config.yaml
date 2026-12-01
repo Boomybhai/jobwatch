@@ -385,8 +385,19 @@ include_keywords:
   - research assistant
   - research and development
   - onderzoek en ontwikkeling
+  - application specialist
+  - applications specialist
+  - applicatiespecialist
+  - application development
 # ...and NONE of these words.
 exclude_keywords:
+  # IT "application specialist" / applicatiebeheer jobs
+  - sap
+  - erp
+  - crm
+  - salesforce
+  - applicatiebeheerder
+  - applicatiebeheer
   - senior
   - medior
   - sr.
@@ -796,6 +807,18 @@ favourite_keywords:
   - research associate
   - r&d technologist
   - r&d technoloog
+  - researcher
+  - onderzoeker
+  - research assistant
+  - research and development
+  - onderzoek en ontwikkeling
+  - applications engineer
+  - applicatie engineer
+  - application scientist
+  - application specialist
+  - applications specialist
+  - applicatiespecialist
+  - application development
 
 # true  = ONLY alert on favourites (chemical / process engineering titles)
 # false = alert on everything that passes section 1, favourites starred and listed first
