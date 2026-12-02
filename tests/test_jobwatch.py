@@ -2023,6 +2023,20 @@ def test_french_offres_emploi_job_links_are_recognised():
         [("Ingénieur fiabilité", "https://www.aperamchatelet.be/offres-emploi/ingenieur-fiabilite/")]
 
 
+def test_talentsoft_offre_de_emploi_links_are_recognised():
+    # ORES (Talentsoft) lists jobs at /offre-de-emploi/emploi-<slug>_<id>.aspx; the RSS page is no job
+    from jobwatch.adapters import parse_html_jobs
+    base = "https://jobs.ores.be/offre-de-emploi/liste-toutes-offres.aspx"
+    html = ('<a href="/offre-de-emploi/tous-les-flux-rss.aspx">Tous les flux RSS</a>'
+            '<a href="/offre-de-emploi/liste-toutes-offres.aspx?page=2&LCID=1036">2</a>'
+            '<a href="/offre-de-emploi/emploi-technicien-electricien-namur-gedinne-h-f-x_3115.aspx">'
+            'Technicien électricien Namur-Gedinne (H/F/X)</a>')
+    jobs = parse_html_jobs(html, base, "ORES")
+    assert [(j.title, j.url) for j in jobs] == [(
+        "Technicien électricien Namur-Gedinne (H/F/X)",
+        "https://jobs.ores.be/offre-de-emploi/emploi-technicien-electricien-namur-gedinne-h-f-x_3115.aspx")]
+
+
 def test_html_reads_werkenbij_links_without_hyphen():
     # Euroma lists vacancies at /nl/werkenbij/<slug> (no hyphen, no "vacature" in the link)
     from jobwatch.adapters import parse_html_jobs
