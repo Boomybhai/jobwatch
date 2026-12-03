@@ -146,7 +146,7 @@ def run(args: argparse.Namespace) -> int:
                 "[%d/%d] %-45s %3d listed, %2d new, %2d relevant (%s)",
                 i, len(companies), company.name[:45], len(result.jobs), len(fresh), len(relevant), result.method,
             )
-        new_relevant = _dedupe(new_relevant)
+        new_relevant = _drop_already_shown(_dedupe(new_relevant), state.data.get("shown", []))
         # jobs shown in earlier alerts within repeat_hours are listed again (marked) in this one
         new_keys = {(j.company, j.id) for j in new_relevant}
         repeats = [j for j in state.shown_within(settings.repeat_hours, exclude=new_keys)
@@ -184,13 +184,25 @@ def run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _url_key(url: str) -> str:
+    """Link without #fragment, trailing slash, case and its first language segment (/nl/, /en-gb/)."""
+    import re as _re
+    return _re.sub(r"/[a-z]{2}(?:[-_][a-z]{2})?(?=/)", "", url.split("#")[0].rstrip("/").lower(), count=1)
+
+
+def _drop_already_shown(jobs: list[Job], shown: list[dict]) -> list[Job]:
+    """A link already alerted about under another company (Cargill B.V. / Cargill (Belgium) both list
+    the Mechelen trainee) is not new again; it is still repeated in the "already shown" part."""
+    old = {_url_key(x.get("url", "")) for x in shown if x.get("url")}
+    return [j for j in jobs if _url_key(j.url) not in old]
+
+
 def _dedupe(jobs: list[Job]) -> list[Job]:
     """One alert per job: the same link listed by two companies (Tata Steel IJmuiden / Technology),
     or the same vacancy in several site languages (lambweston.eu/nl/..., /de/..., /fr/...)."""
-    import re as _re
     out, seen = [], set()
     for j in jobs:
-        url = _re.sub(r"/[a-z]{2}(?:[-_][a-z]{2})?(?=/)", "", j.url.split("#")[0].rstrip("/").lower(), count=1)
+        url = _url_key(j.url)
         keys = {("url", url), ("job", j.company.lower(), j.title.lower().strip(), j.location.lower())}
         if keys & seen:
             continue

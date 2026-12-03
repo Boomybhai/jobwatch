@@ -713,6 +713,8 @@ JOBLINK_RE = re.compile(
     r"(job|jobs|vacat|vacanc|position|opening|requisition|stelle|phd-project|/o/|/vacature|careers?[^/]*/[^/?]+/?(?:\?|$)|werken-?bij[^/]*/[^/?]+/?(?:\?|$)|join-?us/[^/?]+/?(?:\?|$)|offres?-(?:d-?|de-)?emplois?/[^/?]+/?(?:\?|$)|/offers?/[^/?]+/?(?:\?|$)|/banen/[^/?]+)",
     re.I,
 )
+# job pages on an ATS host whose path has no job word (Emply: neonl.career.emply.com/ad/<title>/<code>/nl)
+ATS_JOBLINK_RE = re.compile(r"\.emply\.com/ad/[^/?]+", re.I)
 # a link back to the listing page itself that only sets filters or paging
 # ("…/vacatures?f[0]=field:254", "?region=…&page=2") is not a job; "?id=123" can be
 _ID_PARAM_RE = re.compile(r"(^|_)(id|job|jobid|vacancy|vacature|vacatureid|req|reqid|position|positionid|ref)$", re.I)
@@ -822,7 +824,8 @@ def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
         # (HKB: /nl/projectmanager-1); "Read more" alone does not
         job_button = cta and squashed in _JOB_CTA_SQUASHED and parts.netloc == urlsplit(base_url).netloc
         if (not homerun_job and not jobtoolz_job and not job_button
-                and not JOBLINK_RE.search(parts.path + "?" + parts.query)):
+                and not JOBLINK_RE.search(parts.path + "?" + parts.query)
+                and not ATS_JOBLINK_RE.search(parts.netloc + parts.path)):
             continue
         if homerun_job:  # /operator/en and /operator are the same job
             absolute = f"{parts.scheme}://{parts.netloc}" + re.sub(r"/[a-z]{2}/?$", "", parts.path.rstrip("/"))

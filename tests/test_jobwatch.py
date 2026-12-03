@@ -2195,3 +2195,22 @@ def test_longer_include_phrase_beats_excluded_word():
     assert ok("Junior Product Developer Food")
     assert not ok("Software Developer")
     assert not ok("Senior Product Developer")  # "senior" has no include phrase that wins over it
+
+
+def test_parse_html_jobs_reads_emply_job_links():
+    # NEO NL: werken-bij page links to Emply ads whose paths carry no job word
+    html = ('<a href="https://neonl.career.emply.com/ad/manager-engineering/90l1in/en">Manager Engineering</a>'
+            '<a href="https://neonl.career.emply.com/ad/project-manager/d5203c/nl">Project Manager</a>'
+            '<a href="https://www.neonl.com/nieuws/">Nieuws en updates</a>')
+    jobs = parse_html_jobs(html, "https://www.neonl.com/werken-bij/", "NEO NL")
+    assert [j.title for j in jobs] == ["Manager Engineering", "Project Manager"]
+
+
+def test_link_already_shown_under_other_company_is_not_new_again():
+    from jobwatch.cli import _drop_already_shown
+    from jobwatch.models import Job
+    url = "https://careers.cargill.com/en/job/mechelen/manufacturing-and-supply-chain-trainee/23251/94772630992"
+    shown = [{"company": "Cargill (Belgium)", "id": url, "url": url}]
+    again = Job(company="Cargill B.V.", title="Manufacturing and supply chain trainee", url=url + "/", id=url)
+    other = Job(company="Cargill B.V.", title="Process Engineer", url="https://careers.cargill.com/en/job/x/1", id="1")
+    assert _drop_already_shown([again, other], shown) == [other]
