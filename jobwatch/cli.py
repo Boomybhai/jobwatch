@@ -106,7 +106,7 @@ def run(args: argparse.Namespace) -> int:
                         log.info("    skipped (%s): %s", j.location or "title", j.title)
                         continue
                     if not resolve_location(j, settings):
-                        log.info("    skipped (not in NL/BE/India: %s): %s", j.location or "location unknown", j.title)
+                        log.info("    skipped (not in NL/BE: %s): %s", j.location or "location unknown", j.title)
                         continue
                 j.favourite = is_favourite(j, settings)
                 if settings.only_favourites and not j.favourite:

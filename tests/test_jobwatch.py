@@ -1062,7 +1062,7 @@ def test_email_lists_repeats_after_new_jobs():
     assert "first shown Tue 13:05" in text and "Already shown" in html_body
 
 
-# ------------------------------------------------- location: NL / BE / India only
+# ------------------------------------------------- location: NL / BE only
 from jobwatch.filters import location_verdict, resolve_location  # noqa: E402
 
 
@@ -1075,6 +1075,7 @@ from jobwatch.filters import location_verdict, resolve_location  # noqa: E402
         ("Field Service Engineer", "Hemel Hempstead, Regno Unito", "u", "drop"),
         ("Chemist I", "Gdynia, Poland", "u", "drop"),
         ("Engineer II, Hardware", "Hyderabad, India", "u", "drop"),  # India no longer wanted (2026-11-03)
+        ("Process Engineer - Projects", "Moga, PB, IN", "u", "drop"),     # ...nor its country code
         ("Process Engineer", "Rotterdam; Houston, TX", "u", "keep"),       # a wanted place wins
         ("Process Engineer", "Liège", "u", "keep"),
         # only the title says where
@@ -1110,6 +1111,10 @@ def test_unknown_location_resolved_from_job_page(settings):
     nothing = Job("SLB", "Manufacturing Engineer", "https://careers.slb.com/job?id=4", description="Great job. " * 50)
     assert not resolve_location(nothing, settings)               # strict: unknown -> dropped
     assert resolve_location(Job("VDL", "Engineer", "https://www.werkenbijvdl.nl/vacature/1"), settings)  # .nl site
+    # India is no longer wanted: its name in the description or a .in site doesn't keep a job
+    assert not resolve_location(Job("Nestle", "Process Engineer", "https://jobs.example.com/job/5",
+                                    description="Location: Moga, Punjab, India. " * 20), settings)
+    assert not resolve_location(Job("X", "Process Engineer", "https://careers.example.in/job/6"), settings)
 
 
 def test_run_drops_foreign_and_keeps_dutch(tmp_path, monkeypatch):

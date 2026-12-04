@@ -27,8 +27,7 @@ LOCALE_RE = re.compile(r"(?<![A-Za-z])[a-z]{2}[-_][A-Z]{2}(?![A-Za-z])")
 WANTED_COUNTRIES = [
     "netherlands", "nederland", "the netherlands", "pays-bas", "niederlande", "paesi bassi",
     "belgium", "belgië", "belgie", "belgique", "belgien",
-    "india",
-]
+]  # India was dropped from the wanted places on 2026-11-03 (config.yaml)
 FOREIGN_COUNTRIES = [
     "united states", "usa", "u.s.a.", "united kingdom", "germany", "deutschland", "duitsland", "france",
     "frankrijk", "spain", "españa", "italy", "italia", "switzerland", "schweiz", "austria", "sweden",
@@ -37,10 +36,10 @@ FOREIGN_COUNTRIES = [
     "china", "japan", "singapore", "malaysia", "indonesia", "thailand", "vietnam", "philippines",
     "australia", "new zealand", "saudi arabia", "united arab emirates", "qatar", "south africa",
     "egypt", "israel", "turkey", "türkiye", "south korea", "taiwan", "lithuania", "latvia", "estonia",
-    "slovakia", "slovenia", "croatia", "bulgaria", "serbia", "luxembourg",
+    "slovakia", "slovenia", "croatia", "bulgaria", "serbia", "luxembourg", "india",
 ]
 # Country codes in location fields ("CH - Visp", "Cardiff, gb", "Dammam, SAU", "GBR-Norfolk").
-WANTED_CODES = {"nl", "nld", "be", "bel", "in", "ind"}
+WANTED_CODES = {"nl", "nld", "be", "bel"}
 FOREIGN_CODES = {
     "us", "usa", "gb", "gbr", "uk", "de", "deu", "fra", "es", "esp", "it", "ita", "ch", "che", "at", "aut",
     "se", "swe", "dk", "dnk", "no", "nor", "fi", "fin", "pl", "pol", "cz", "cze", "hu", "hun", "ro", "rou",
@@ -49,7 +48,7 @@ FOREIGN_CODES = {
     "col", "pe", "per", "cn", "chn", "jp", "jpn", "kr", "kor", "tw", "twn", "sg", "sgp", "my", "mys", "id",
     "idn", "th", "tha", "vn", "vnm", "ph", "phl", "au", "aus", "nz", "nzl", "sa", "sau", "ae", "are", "qa",
     "qat", "za", "zaf", "eg", "egy", "il", "isr", "tr", "tur", "ru", "rus", "ua", "ukr", "pk", "pak", "bd",
-    "bgd", "lk", "lka", "hk", "hkg", "iq", "irq", "ng", "nga", "ma", "mar",
+    "bgd", "lk", "lka", "hk", "hkg", "iq", "irq", "ng", "nga", "ma", "mar", "in", "ind",
 }
 # Dutch province codes double as country codes (FR = Friesland/France) - never decide on those.
 _AMBIGUOUS_CODES = {c.lower() for c in NL_CODES}
@@ -93,7 +92,7 @@ def _domain_country(url: str) -> bool:
         host = urlsplit(url).hostname or ""
     except ValueError:
         return False
-    return host.endswith((".nl", ".be", ".in"))
+    return host.endswith((".nl", ".be"))
 
 
 def title_ok(job: Job, settings: Settings) -> bool:
@@ -223,14 +222,14 @@ def resolve_location(job: Job, settings: Settings) -> bool:
 
 
 def _country_label(job: Job) -> str:
-    """Short location to show in alerts for a job placed via its page: 'Netherlands', 'Belgium', 'India'."""
+    """Short location to show in alerts for a job placed via its page: 'Netherlands' or 'Belgium'."""
     text = _fold(" ".join([job.title, _url_words(job.url), job.description[:6000]]))
     for label, words in (("Netherlands", ["netherlands", "nederland", "holland"]),
-                         ("Belgium", ["belgium", "belgië", "belgie", "belgique"]), ("India", ["india"])):
+                         ("Belgium", ["belgium", "belgië", "belgie", "belgique"])):
         if _contains_any(text, words):
             return label
     host = urlsplit(job.url).hostname or ""
-    return {"nl": "Netherlands", "be": "Belgium", "in": "India"}.get(host.rsplit(".", 1)[-1], "Netherlands")
+    return {"nl": "Netherlands", "be": "Belgium"}.get(host.rsplit(".", 1)[-1], "Netherlands")
 
 
 def is_relevant(job: Job, settings: Settings) -> bool:
