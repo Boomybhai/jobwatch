@@ -82,6 +82,9 @@ IMPLIED_YEARS = 3
 _IMPLIED = re.compile(
     r"(?<![a-z])(relevante (?:werk)?ervaring|ruime (?:werk)?ervaring|aantoonbare (?:werk)?ervaring|ervaring met [^.;]{0,60} in een"
     r"|(?:enkele|meerdere|een aantal|aantal|diverse) jaren|ervaren (?:professional|engineer|collega|kandidaat)"
+    r"|jaren (?:aanvullende |relevante |praktische )?(?:werk)?ervaring|ben jij een ervaren"
+    r"|ervaring (?:in|binnen) een (?:vergelijkbare |soortgelijke |[\w-]+-)?(?:functie|rol)"
+    r"|experience in a (?:similar|comparable) (?:role|position)"
     r"|relevant (?:work(?:ing)? |professional |industry |industrial )?experience|proven (?:work |working )?experience"
     r"|proven track record|extensive experience|solid experience|significant experience|substantial experience"
     r"|(?:several|a few|some|many|multiple) years|experienced (?:professional|engineer|candidate))(?![a-z])", re.I)

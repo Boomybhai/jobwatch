@@ -465,6 +465,8 @@ exclude_keywords:
   - vakantiewerk
   # warehouse / driver compounds (added 2026-12-05: "Reachtruckchauffeur in Weert HVK" matched the
   # safety keyword "hvk" because whole-word matching misses "chauffeur" inside the compound)
+  - technieker
+  - onderhoudstechnieker
   - reachtruckchauffeur
   - heftruckchauffeur
   - vrachtwagenchauffeur
@@ -949,7 +951,9 @@ check_experience: true
 # Keep postings that ask for at most this many years.
 #   2 -> only 0-2 years      3 -> up to 0-3 years
 #   4 -> up to 0-4 years     5 -> up to 0-5 years
-max_years_experience: 2
+# 2026-12-05: lowered from 2 to 1 - "minimum of 2 years" postings (Organon, Novartis, Thermo Fisher)
+# are not starter jobs. "0-2 years" and "1-2 years" still count by their lower number.
+max_years_experience: 1
 
 # Many postings don't mention years at all.
 # true = still alert (recommended)   false = skip them
@@ -957,7 +961,7 @@ keep_if_experience_unknown: true
 
 # Some postings give no number but clearly want experience ("relevante ervaring met HSEQ in de
 # procesindustrie", "proven experience in ..."). true = count those as 3 years (so they are
-# skipped while max_years_experience is 2), unless the sentence says it's a plus / an internship
+# skipped while max_years_experience is below 3), unless the sentence says it's a plus / an internship
 # counts, or the title says junior / trainee / graduate.   false = treat them as unknown.
 experience_implied_counts: true
 

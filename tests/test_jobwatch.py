@@ -2221,3 +2221,48 @@ def test_link_already_shown_under_other_company_is_not_new_again():
     again = Job(company="Cargill B.V.", title="Manufacturing and supply chain trainee", url=url + "/", id=url)
     other = Job(company="Cargill B.V.", title="Process Engineer", url="https://careers.cargill.com/en/job/x/1", id="1")
     assert _drop_already_shown([again, other], shown) == [other]
+
+
+# 2026-12-05: postings that asked for experience still reached the alerts
+def test_teaser_jsonld_description_gets_page_text():
+    from jobwatch.enrich import parse_job_page
+
+    ld = {"@context": "https://schema.org", "@type": "JobPosting", "title": "Environmental Specialist",
+          "description": "<p>About this vacancy. " + "We are looking for an Environmental Specialist. " * 10 + "</p>"}
+    page = ('<html><head><script type="application/ld+json">' + json.dumps(ld) + "</script></head><body>"
+            "<h1>Environmental Specialist</h1><main>" + "<p>Independently manage environmental files.</p>" * 30
+            + "<ul><li>At least 5 years of relevant work experience in an industrial environment.</li></ul>"
+            "</main></body></html>")
+    assert min_years_required(parse_job_page(page)["description"], implied=True) == 5
+
+
+def test_double_escaped_jsonld_description_is_plain_text():
+    from jobwatch.enrich import parse_job_page
+
+    ld = {"@type": "JobPosting", "title": "HSE Specialist",
+          "description": "&lt;ul&gt;&lt;li&gt;Ervaring in een HSE-functie binnen een productieomgeving&lt;/li&gt;&lt;/ul&gt;"}
+    desc = parse_job_page('<script type="application/ld+json">' + json.dumps(ld) + "</script>")["description"]
+    assert "<li>" not in desc
+
+
+@pytest.mark.parametrize("text", [
+    "Minimaal een MVK-diploma met jaren aanvullende werkervaring, HVK-diploma heeft de voorkeur.",
+    "Ben jij een ervaren onderhoudstechnieker die graag sleutelt aan installaties?",
+    "Ervaring in een HSE-functie binnen een technische of productieomgeving.",
+    "You have experience in a similar role within manufacturing.",
+])
+def test_implied_experience_phrases(text):
+    assert min_years_required(text, implied=True) == 3
+
+
+def test_minimum_two_years_is_not_a_starter_job(settings):
+    from jobwatch.filters import experience_ok
+
+    years = min_years_required("Minimum of two years’ relevant experience in supply chain")
+    assert years == 2 and not experience_ok(Job("X", "a", "u", years=years), settings)
+    years = min_years_required("1-2 years’ experience in food science, could be a great starters function")
+    assert years == 1 and experience_ok(Job("X", "a", "u", years=years), settings)
+
+
+def test_flemish_technician_title_is_skipped(settings):
+    assert not is_relevant(Job("X", "Onderhoudstechnieker chemie - vast contract", "u"), settings)

@@ -147,14 +147,20 @@ def parse_job_page(html: str) -> dict:
         # several <h1>s (Danone: the job family, then the job): take the one the page's og:title names
         same = [h for h in h1s if og_title and h.lower() == og_title.lower()]
         found["title"] = (same[0] if same else (h1s[0] if h1s else "")) or og_title
-    if not found["location"] or not found["description"]:
-        _drop_pickers(soup)
+    if "<" in found["description"] and ">" in found["description"]:   # HTML escaped twice (BAM)
+        found["description"] = BeautifulSoup(found["description"], "lxml").get_text(" ", strip=True)
+    _drop_pickers(soup)
     if not found["location"]:
         found["location"] = _page_location(soup)
+    for t in soup(["script", "style", "noscript", "nav", "footer", "header"]):
+        t.decompose()
+    page_text = " ".join(soup.get_text(" ", strip=True).split())
     if not found["description"]:
-        for t in soup(["script", "style", "noscript", "nav", "footer", "header"]):
-            t.decompose()
-        found["description"] = " ".join(soup.get_text(" ", strip=True).split())
+        found["description"] = page_text
+    elif len(page_text) > 2 * len(found["description"]):
+        # the JSON-LD description is only a teaser (TMC, Novartis: the requirements are cut off),
+        # so add what the page itself shows
+        found["description"] += " " + page_text
     found["title"] = re.sub(r"\s+", " ", found["title"])[:140]
     return found
 
