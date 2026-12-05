@@ -116,6 +116,8 @@ def settings():
         ("Chemical Engineer", "", True),                       # unknown location -> keep
         ("International Sales Manager", "", False),
         ("Finance Business Partner", "", False),               # no include keyword
+        ("Reachtruckchauffeur in weert hvk", "", False),       # driver compound, despite "hvk"
+        ("HVK Adviseur", "", True),                            # safety title still kept
     ],
 )
 def test_is_relevant(settings, title, location, ok):

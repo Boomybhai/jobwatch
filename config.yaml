@@ -463,6 +463,15 @@ exclude_keywords:
   - meewerkstage
   - bijbaan
   - vakantiewerk
+  # warehouse / driver compounds (added 2026-12-05: "Reachtruckchauffeur in Weert HVK" matched the
+  # safety keyword "hvk" because whole-word matching misses "chauffeur" inside the compound)
+  - reachtruckchauffeur
+  - heftruckchauffeur
+  - vrachtwagenchauffeur
+  - reachtruck
+  - heftruck
+  - orderpicker
+  - magazijnmedewerker
   # postings a site still lists but marks as closed (e.g. Wetsus PhD projects), added 2026-11-14
   - (closed)
   - (gesloten)
