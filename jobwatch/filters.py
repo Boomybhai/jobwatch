@@ -104,9 +104,15 @@ def title_ok(job: Job, settings: Settings) -> bool:
         if not all(_contains_any(title, [i for i in settings.include_keywords if i != w and _contains_any(i, [w])])
                    for w in hits):
             return False
-    if settings.include_keywords and not _contains_any(title, settings.include_keywords):
+    if settings.include_keywords and not _contains_any(title, settings.include_keywords) and not is_esg(job, settings):
         return False
     return True
+
+
+def is_esg(job: Job, settings: Settings) -> bool:
+    """An ESG / sustainability-reporting title: kept only if its description asks for a chemical or
+    process engineer (esg_description_keywords), whatever the rest of the title says."""
+    return bool(settings.esg_title_keywords) and _contains_any(job.title.lower(), settings.esg_title_keywords)
 
 
 def _place_verdict(text: str, settings: Settings, min_len: int = 1) -> str:
@@ -304,13 +310,14 @@ def dutch_requirement(text: str) -> str:
     return "lenient" if lenient else ("required" if strict else "")
 
 
-def description_fit(text: str, settings: Settings) -> str:
+def description_fit(text: str, settings: Settings, keywords: list[str] | None = None) -> str:
     """The first description keyword found in a job text ('' if none) - i.e. the
     reason a posting with a generic title ("Engineer", "Junior ...") is still for us."""
-    if not text or not settings.description_keywords:
+    keywords = settings.description_keywords if keywords is None else keywords
+    if not text or not keywords:
         return ""
     t = _fold(text.lower())
-    for w in settings.description_keywords:
+    for w in keywords:
         if _contains_any(t, [_fold(w)]):
             return w
     return ""

@@ -14,7 +14,8 @@ from .enrich import enrich
 from .config import load_companies, load_settings, passes_priority
 from .fetch import Fetcher
 from .experience import annotate_experience, job_description
-from .filters import description_fit, dutch_requirement, experience_ok, is_favourite, is_relevant, location_verdict, resolve_location
+from .filters import (description_fit, dutch_requirement, experience_ok, is_esg, is_favourite, is_relevant,
+                      location_verdict, resolve_location)
 from .models import Job
 from .state import State
 
@@ -119,9 +120,12 @@ def run(args: argparse.Namespace) -> int:
                             j.description = job_description(fetcher, j)
                         except Exception as exc:
                             log.debug("couldn't read description for %s: %s", j.title, exc)
-                    j.fit = description_fit(j.description, settings)
+                    esg = is_esg(j, settings)
+                    j.fit = description_fit(j.description, settings,
+                                            settings.esg_description_keywords if esg else None)
                     if not j.fit:
-                        log.info("    skipped (description doesn't ask for a chemical/process background): %s", j.title)
+                        log.info("    skipped (description doesn't ask for a chemical/process %s): %s",
+                                 "engineer" if esg else "background", j.title)
                         continue
                 if (settings.check_experience or settings.skip_if_fluent_dutch_required) and not j.description:
                     try:

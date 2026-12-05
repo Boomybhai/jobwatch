@@ -2266,3 +2266,40 @@ def test_minimum_two_years_is_not_a_starter_job(settings):
 
 def test_flemish_technician_title_is_skipped(settings):
     assert not is_relevant(Job("X", "Onderhoudstechnieker chemie - vast contract", "u"), settings)
+
+
+# 2026-12-05: ESG titles count only when the description asks for a chemical / process engineer
+def test_run_keeps_esg_roles_only_for_chemical_or_process_engineers(tmp_path, monkeypatch):
+    companies = tmp_path / "companies.csv"
+    companies.write_text(
+        "name,priority,group,url,enabled,adapter,render,link_type,note\n"
+        "Example,High,Chemicals,https://example.com/vacatures,yes,auto,never,Careers page,\n",
+        encoding="utf-8",
+    )
+    pages = {
+        "https://example.com/vacatures": HTML,
+        "https://example.com/vacatures/esg-analyst-1": "<p>Rotterdam, Netherlands. You are a chemical engineer "
+                                                       "or process engineer by training. Starters welcome.</p>",
+        "https://example.com/vacatures/esg-specialist-2": "<p>Rotterdam, Netherlands. You have a technical "
+                                                          "background or a degree in finance. Starters welcome.</p>",
+    }
+
+    def fake_get(self, url, **kw):
+        if url not in pages:
+            raise ConnectionError("unreachable")
+        return type("R", (), {"text": pages[url], "url": url})()
+
+    monkeypatch.setattr("jobwatch.fetch.Fetcher.get", fake_get)
+    emails = []
+    monkeypatch.setattr(notify, "send_email", lambda *a: emails.append(a) or True)
+    args = ["--companies", str(companies), "--state", str(tmp_path / "state.json"), "--no-render",
+            "--config", str(ROOT / "config.yaml")]
+    assert main(["run", *args]) == 0
+    pages["https://example.com/vacatures"] = HTML.replace(
+        "</ul>",
+        '<li><a href="/vacatures/esg-analyst-1">ESG Analyst</a></li>'
+        '<li><a href="/vacatures/esg-specialist-2">ESG Specialist</a></li></ul>')
+    assert main(["run", *args]) == 0
+    _, text, _ = emails[0]
+    assert "ESG Analyst" in text and "description: chemical engineer" in text
+    assert "ESG Specialist" not in text      # "technical background" is not enough for an ESG title

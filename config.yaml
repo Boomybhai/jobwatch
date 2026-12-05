@@ -941,6 +941,44 @@ description_keywords:
   - safety science
   - veiligheidskunde
   - biobased
+# ESG / sustainability-reporting titles (added 2026-12-05 on request). They are alerted only
+# when the job description asks for a chemical or process engineer (list below) - the broader
+# description_keywords above don't count for them. Favourite titles (e.g. "Sustainability
+# Specialist") are alerted as before.
+esg_title_keywords:
+  - esg
+  - csrd
+  - esrs
+  - csr
+  - mvo
+  - carbon accounting
+  - carbon accountant
+  - ghg
+  - greenhouse gas
+  - emissions reporting
+  - climate
+  - sustainability analyst
+  - sustainability officer
+  - sustainability reporting
+  - sustainability coordinator
+  - sustainability lead
+  - duurzaamheidsverslaglegging
+  - duurzaamheidscoördinator
+esg_description_keywords:
+  - chemical engineering
+  - chemical engineer
+  - chemical process engineering
+  - chemical technology
+  - process engineering
+  - process engineer
+  - chemische technologie
+  - chemische procestechnologie
+  - scheikundige technologie
+  - procestechnologie
+  - procestechnoloog
+  - procesingenieur
+  - procestechniek
+
 # --------------------------------------------------------- 3. EXPERIENCE
 # For every new posting that passes the title check, jobwatch opens the job
 # description and looks for how many years of experience it asks for

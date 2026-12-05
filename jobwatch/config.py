@@ -49,6 +49,8 @@ class Settings:
     workday_every_hours: float = 0      # read Workday sites at most this often (0 = every run)
     experience_implied_counts: bool = True  # "relevant experience in ..." without a number counts as 3 years
     repeat_hours: int = 24              # repeat jobs already shown this many hours back (0 = off)
+    esg_title_keywords: list[str] = field(default_factory=list)        # ESG titles: wanted only when...
+    esg_description_keywords: list[str] = field(default_factory=list)  # ...the description names one of these
 
 
 def load_settings(path: str | Path) -> Settings:
@@ -61,6 +63,8 @@ def load_settings(path: str | Path) -> Settings:
     s.exclude_keywords = [k.lower() for k in s.exclude_keywords]
     s.favourite_keywords = [k.lower() for k in s.favourite_keywords]
     s.description_keywords = [k.lower() for k in (s.description_keywords or [])]
+    s.esg_title_keywords = [k.lower() for k in (s.esg_title_keywords or [])]
+    s.esg_description_keywords = [k.lower() for k in (s.esg_description_keywords or [])]
     s.location_keywords = [k.lower() for k in s.location_keywords]
     s.foreign_location_keywords = [k.lower() for k in s.foreign_location_keywords]
     import os
