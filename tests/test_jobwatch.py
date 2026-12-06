@@ -2303,3 +2303,12 @@ def test_run_keeps_esg_roles_only_for_chemical_or_process_engineers(tmp_path, mo
     _, text, _ = emails[0]
     assert "ESG Analyst" in text and "description: chemical engineer" in text
     assert "ESG Specialist" not in text      # "technical background" is not enough for an ESG title
+
+
+def test_job_page_title_skips_menu_h1s_when_og_title_has_site_suffix():
+    # WTS Energy: the menu has <h1>s before the page's own heading; og:title is "<heading> | <site>"
+    from jobwatch.enrich import parse_job_page
+    html = ('<html><head><meta property="og:title" content="Pipeline Engineer | WTS Energy"></head><body>'
+            '<nav><h1>Find Jobs at energy companies.</h1><h1>Learn more about us.</h1></nav>'
+            '<main><h1>Pipeline Engineer</h1><p>Rotterdam</p></main></body></html>')
+    assert parse_job_page(html)["title"] == "Pipeline Engineer"

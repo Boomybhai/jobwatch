@@ -146,6 +146,11 @@ def parse_job_page(html: str) -> dict:
         og_title = (og.get("content", "") if og else "").strip()
         # several <h1>s (Danone: the job family, then the job): take the one the page's og:title names
         same = [h for h in h1s if og_title and h.lower() == og_title.lower()]
+        if not same and og_title:
+            # og:title often carries the site name ("Pipeline Engineer | WTS Energy") while the
+            # first <h1>s are menu headings - match the og:title without that suffix
+            bare = re.split(r"\s+[|\u2013\u2014-]\s+", og_title)[0].strip().lower()
+            same = [h for h in h1s if bare and h.lower() == bare]
         found["title"] = (same[0] if same else (h1s[0] if h1s else "")) or og_title
     if "<" in found["description"] and ">" in found["description"]:   # HTML escaped twice (BAM)
         found["description"] = BeautifulSoup(found["description"], "lxml").get_text(" ", strip=True)
