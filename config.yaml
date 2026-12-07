@@ -422,6 +422,46 @@ include_keywords:
   - postdoctoral
   - promovendus
   - promotieonderzoek
+  # more R&D titles (added 2026-12-07 on request)
+  - onderzoeksingenieur
+  - kennisontwikkelaar
+  - wetenschappelijk medewerker
+  - opschaling
+  - doctoral candidate
+  - doctoral researcher
+  - engd
+  - pdeng
+  - lab engineer
+  - laboratory engineer
+  - analytical development
+  - method development
+  - electrochemist
+  - electrochemistry
+  - upscaling
+  - upscaling engineer
+  - technology developer
+  - technology scout
+  - technology engineer
+  - product technologist
+  - new product introduction
+  - npi engineer
+  - experimental engineer
+  - prototype engineer
+  - modelling engineer
+  - modeling engineer
+  - simulation engineer
+  - cfd engineer
+  # borderline R&D titles (added 2026-12-07): in section 1 only, NOT favourites, so they alert
+  # only when the description asks for a chemical / process background
+  - test engineer
+  - design engineer
+  - concept engineer
+  - product engineer
+  - dsp engineer
+  - technical specialist
+  - technology specialist
+  - investigator
+  - laborant
 # ...and NONE of these words.
 exclude_keywords:
   # IT "application specialist" / applicatiebeheer jobs
@@ -518,6 +558,50 @@ exclude_keywords:
   # postings a site still lists but marks as closed (e.g. Wetsus PhD projects), added 2026-11-14
   - (closed)
   - (gesloten)
+
+# ---------------------------------------------------------- UNIVERSITIES
+# Companies in these companies.csv groups are universities: every faculty posts "PhD candidate",
+# "Postdoc" and "Researcher" jobs. There the generic research words below don't count as
+# favourites; such a job alerts only if its title has a field word ("chemical", "catalysis",
+# "process engineer") or its description asks for a chemical / process background
+# (description_keywords, section 3). Added 2026-12-07.
+academic_groups:
+  - Universities
+academic_generic_keywords:
+  - r&d
+  - r & d
+  - r+d
+  - r&i
+  - research
+  - research & development
+  - research and development
+  - research and innovation
+  - research & innovation
+  - research engineer
+  - research scientist
+  - research fellow
+  - research associate
+  - research assistant
+  - researcher
+  - scientist
+  - scientists
+  - onderzoek
+  - onderzoeker
+  - onderzoek en ontwikkeling
+  - wetenschappelijk medewerker
+  - innovation
+  - innovatie
+  - phd
+  - ph.d.
+  - postdoc
+  - post-doc
+  - postdoctoral
+  - promovendus
+  - promotieonderzoek
+  - doctoral candidate
+  - doctoral researcher
+  - engd
+  - pdeng
 
 # ---------------------------------------------------------- LANGUAGE
 # true = drop jobs whose description clearly demands fluent / native Dutch
@@ -904,6 +988,35 @@ favourite_keywords:
   - postdoctoral
   - promovendus
   - promotieonderzoek
+  # more R&D titles (added 2026-12-07 on request)
+  - onderzoeksingenieur
+  - kennisontwikkelaar
+  - wetenschappelijk medewerker
+  - opschaling
+  - doctoral candidate
+  - doctoral researcher
+  - engd
+  - pdeng
+  - lab engineer
+  - laboratory engineer
+  - analytical development
+  - method development
+  - electrochemist
+  - electrochemistry
+  - upscaling
+  - upscaling engineer
+  - technology developer
+  - technology scout
+  - technology engineer
+  - product technologist
+  - new product introduction
+  - npi engineer
+  - experimental engineer
+  - prototype engineer
+  - modelling engineer
+  - modeling engineer
+  - simulation engineer
+  - cfd engineer
 
 # true  = ONLY alert on favourites (chemical / process engineering titles)
 # false = alert on everything that passes section 1, favourites starred and listed first

@@ -2365,3 +2365,24 @@ def test_all_rd_titles_are_favourites():
     for t in ["Senior Scientist", "R&D Manager", "R&D Intern", "Software Developer R&D", "Market Research Analyst",
               "UX Researcher"]:
         assert not title_ok(Job("x", t, "u"), s), t
+
+
+def test_empty_overlay_link_takes_the_card_heading():
+    """AcademicTransfer: an empty <a> laid over the card; the title is the card's <h3>."""
+    from jobwatch.adapters import parse_html_jobs
+    html = ('<div class="card"><a href="/en/jobs/366094/phd-in-chemistry-lego/" class="absolute inset-0"></a>'
+            '<div><h3>PhD in Chemistry on Luminescent Objects</h3><p>TU/e</p></div></div>')
+    jobs = parse_html_jobs(html, "https://www.academictransfer.com/en/jobs/?organisation=636", "TU/e")
+    assert [(j.title, j.url) for j in jobs] == [
+        ("PhD in Chemistry on Luminescent Objects", "https://www.academictransfer.com/en/jobs/366094/phd-in-chemistry-lego/")]
+
+
+def test_university_phd_needs_a_field_fit():
+    """2026-12-07: at a university a bare PhD/postdoc title is not a favourite; a field word is."""
+    from jobwatch.filters import is_academic, is_favourite
+    s = load_settings(ROOT / "config.yaml")
+    assert is_academic("Universities", s) and not is_academic("Chemicals & process", s)
+    assert is_favourite(Job("TU", "PhD candidate in Constitutional Law", "u"), s)
+    assert not is_favourite(Job("TU", "PhD candidate in Constitutional Law", "u"), s, academic=True)
+    assert is_favourite(Job("TU", "Postdoc in catalysis", "u"), s, academic=True)
+    assert is_favourite(Job("TU", "PhD chemical engineering", "u"), s, academic=True)

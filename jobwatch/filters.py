@@ -323,8 +323,18 @@ def description_fit(text: str, settings: Settings, keywords: list[str] | None = 
     return ""
 
 
-def is_favourite(job: Job, settings: Settings) -> bool:
-    return bool(settings.favourite_keywords) and _contains_any(job.title.lower(), settings.favourite_keywords)
+def is_favourite(job: Job, settings: Settings, academic: bool = False) -> bool:
+    """At a university (academic=True) a generic research title - "PhD candidate", "Postdoc",
+    "Researcher" - is not enough on its own: every faculty posts those. It then needs a field
+    favourite in the title ("chemical", "catalysis") or a description fit, like a generic title."""
+    words = settings.favourite_keywords
+    if academic and settings.academic_generic_keywords:
+        words = [w for w in words if w not in settings.academic_generic_keywords]
+    return bool(words) and _contains_any(job.title.lower(), words)
+
+
+def is_academic(group: str, settings: Settings) -> bool:
+    return bool(group) and group.strip().lower() in settings.academic_groups
 
 
 def experience_ok(job: Job, settings: Settings) -> bool:

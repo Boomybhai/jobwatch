@@ -843,6 +843,13 @@ def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
             text = " ".join(a.get_text("").split()) or text
         if not text:
             text = (a.get("title") or a.get("aria-label") or "").strip()
+        if not text and a.parent is not None:
+            # an empty link laid over a whole card (AcademicTransfer: <a class="absolute inset-0">
+            # next to the card's <h3>): the card's own heading is the title
+            card = a.parent
+            if card is not None and len(card.find_all("a", href=True)) <= 3:
+                h = card.find(["h2", "h3", "h4"])
+                text = " ".join(h.get_text(" ", strip=True).split()) if h else ""
         # a whole card inside the link (title + teaser text): the heading in it is the job title
         # (bold text only counts when the link text is too long to be a title itself)
         head = a.find(["h1", "h2", "h3", "h4", "h5", "h6"]) or (a.find(["strong", "b"]) if len(text) > 140 else None)

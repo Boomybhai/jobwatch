@@ -14,8 +14,8 @@ from .enrich import enrich
 from .config import load_companies, load_settings, passes_priority
 from .fetch import Fetcher
 from .experience import annotate_experience, job_description
-from .filters import (description_fit, dutch_requirement, experience_ok, is_esg, is_favourite, is_relevant,
-                      location_verdict, resolve_location)
+from .filters import (description_fit, dutch_requirement, experience_ok, is_academic, is_esg, is_favourite,
+                      is_relevant, location_verdict, resolve_location)
 from .models import Job
 from .state import State
 
@@ -109,7 +109,7 @@ def run(args: argparse.Namespace) -> int:
                     if not resolve_location(j, settings):
                         log.info("    skipped (not in NL/BE: %s): %s", j.location or "location unknown", j.title)
                         continue
-                j.favourite = is_favourite(j, settings)
+                j.favourite = is_favourite(j, settings, academic=is_academic(company.group, settings))
                 if settings.only_favourites and not j.favourite:
                     # Generic title ("Engineer", "Junior ...", "Trainee"): keep it only if the
                     # job description asks for a chemical / process background.
