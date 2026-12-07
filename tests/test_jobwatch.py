@@ -1471,6 +1471,46 @@ def test_ashby_board_is_read_from_posting_api():
     assert res.jobs[0].location == "Delfzijl; Netherlands"
 
 
+def test_pinpoint_board_is_read_from_postings_json():
+    from jobwatch.adapters import check_company, detect_adapter
+    from jobwatch.discover import find_ats_links
+    assert detect_adapter("https://anthesisgroup.pinpointhq.com/") == "pinpoint"
+    assert find_ats_links('<a href="https://anthesisgroup.pinpointhq.com/en/postings/1cdd">Jobs</a>') == \
+        ("pinpoint", "https://anthesisgroup.pinpointhq.com")
+    api = {"https://anthesisgroup.pinpointhq.com/postings.json": {"data": [
+        {"id": "556950", "title": "Regulation Expert, Packaging ",
+         "url": "https://anthesisgroup.pinpointhq.com/en/postings/1cdd",
+         "location": {"city": "Utrecht", "name": "Netherlands"}},
+        {"id": "7", "title": "Consultant", "path": "/en/postings/abc", "location": {"city": "", "name": "Spain"}}]}}
+    res = check_company(SiteFetcher({}, api), Company("Anthesis", "https://anthesisgroup.pinpointhq.com/"))
+    assert res.method == "pinpoint" and [j.title for j in res.jobs] == ["Regulation Expert, Packaging", "Consultant"]
+    assert res.jobs[0].location == "Utrecht, Netherlands" and res.jobs[1].location == "Spain"
+    assert res.jobs[1].url == "https://anthesisgroup.pinpointhq.com/en/postings/abc"
+
+
+def test_hibob_board_is_read_from_job_ad_api():
+    from jobwatch.adapters import check_company, detect_adapter
+    from jobwatch.discover import find_ats_links
+    assert detect_adapter("https://wbcsd.careers.hibob.com/jobs") == "hibob"
+    assert find_ats_links('<a href="https://wbcsd.careers.hibob.com/jobs">Vacancies</a>') == \
+        ("hibob", "https://wbcsd.careers.hibob.com")
+    seen = {}
+
+    class F(SiteFetcher):
+        def get_json(self, url, **kw):
+            seen.update(kw.get("headers") or {})
+            return super().get_json(url)
+
+    api = {"https://wbcsd.careers.hibob.com/api/job-ad": {"jobAdDetails": [
+        {"id": "2632ed58", "title": "Methodology Manager, PACT", "site": "Amsterdam", "country": "Netherlands",
+         "publishedAt": "2026-11-03T16:36:35Z", "description": "<p>Short</p>"}]}}
+    res = check_company(F({}, api), Company("WBCSD", "https://wbcsd.careers.hibob.com/jobs"))
+    assert res.method == "hibob" and seen == {"companyidentifier": "wbcsd"}
+    j = res.jobs[0]
+    assert (j.title, j.location, j.url) == ("Methodology Manager, PACT", "Amsterdam, Netherlands",
+                                            "https://wbcsd.careers.hibob.com/jobs/2632ed58")
+
+
 def test_homerun_board_jobs_are_read():
     from jobwatch.adapters import parse_html_jobs
     html = ('<meta name="homerun:company_id" content="com_x">'

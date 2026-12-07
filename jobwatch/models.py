@@ -12,7 +12,7 @@ class Company:
     group: str = ""
     link_type: str = ""
     enabled: bool = True
-    adapter: str = "auto"      # auto | workday | greenhouse | lever | recruitee | smartrecruiters | workable | personio | oracle | sitemap | html
+    adapter: str = "auto"      # auto | workday | greenhouse | lever | recruitee | smartrecruiters | workable | personio | oracle | successfactors | eightfold | ashby | pinpoint | hibob | sitemap | html
     render: str = "auto"       # auto | never | always  (Playwright for JS-heavy pages)
     note: str = ""
 

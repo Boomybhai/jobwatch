@@ -46,6 +46,10 @@ def detect_adapter(url: str) -> str:
         return "eightfold"
     if host == "jobs.ashbyhq.com":
         return "ashby"
+    if host.endswith(".pinpointhq.com"):
+        return "pinpoint"
+    if host.endswith(".careers.hibob.com"):
+        return "hibob"
     if urlsplit(url).path.lower().endswith(".xml") and "sitemap" in url.lower():
         return "sitemap"
     return "html"
@@ -298,6 +302,46 @@ def fetch_ashby(f: Fetcher, company: Company) -> list[Job]:
             location="; ".join(x for x in locs + [country] if x),
             posted=p.get("publishedAt") or "",
             id=str(p.get("id") or p.get("jobUrl")),
+        ))
+    return jobs
+
+
+# ----------------------------------------------------------------- Pinpoint
+def fetch_pinpoint(f: Fetcher, company: Company) -> list[Job]:
+    """<board>.pinpointhq.com - the board page loads its postings from /postings.json."""
+    host = urlsplit(company.url).netloc
+    data = f.get_json(f"https://{host}/postings.json")
+    jobs = []
+    for p in data.get("data", []) if isinstance(data, dict) else []:
+        loc = p.get("location") or {}
+        url = p.get("url") or (f"https://{host}{p['path']}" if p.get("path") else "")
+        jobs.append(Job(
+            company=company.name,
+            title=(p.get("title") or "").strip(),
+            url=url,
+            location=", ".join(x.strip() for x in [loc.get("city") or "", loc.get("name") or ""] if x.strip()),
+            id=str(p.get("id") or url),
+        ))
+    return jobs
+
+
+# ------------------------------------------------------------------- HiBob
+def fetch_hibob(f: Fetcher, company: Company) -> list[Job]:
+    """<company>.careers.hibob.com - the job cards aren't links; the page reads /api/job-ad."""
+    host = urlsplit(company.url).netloc
+    ident = host.split(".")[0]
+    data = f.get_json(f"https://{host}/api/job-ad", headers={"companyidentifier": ident})
+    jobs = []
+    for p in (data.get("jobAdDetails") or []) if isinstance(data, dict) else []:
+        desc = BeautifulSoup(p.get("description") or "", "html.parser").get_text(" ", strip=True)
+        jobs.append(Job(
+            company=company.name,
+            title=(p.get("title") or "").strip(),
+            url=f"https://{host}/jobs/{p.get('id')}",
+            location=", ".join(x for x in [p.get("site") or "", p.get("country") or ""] if x),
+            posted=p.get("publishedAt") or "",
+            id=str(p.get("id")),
+            description=desc if len(desc) >= 400 else "",
         ))
     return jobs
 
@@ -984,6 +1028,10 @@ def check_company(f: Fetcher, company: Company, max_jobs: int = 200) -> CheckRes
             return CheckResult(company, fetch_eightfold(f, company, max_jobs), method=adapter)
         if adapter == "ashby":
             return CheckResult(company, fetch_ashby(f, company), method=adapter)
+        if adapter == "pinpoint":
+            return CheckResult(company, fetch_pinpoint(f, company), method=adapter)
+        if adapter == "hibob":
+            return CheckResult(company, fetch_hibob(f, company), method=adapter)
         if adapter == "sitemap":
             return CheckResult(company, fetch_sitemap(f, company), method=adapter)
         jobs, method = fetch_html(f, company)

@@ -172,25 +172,27 @@ class Fetcher:
         return resp.json()
 
     def get_json(self, url: str, **kw) -> dict:
+        # extra headers (HiBob boards want a companyidentifier header) go on every attempt
+        extra = kw.pop("headers", None) or {}
         self._wait()
         resp = self.session.get(
-            url, timeout=self.settings.timeout_seconds, headers={"Accept": "application/json"}, **kw
+            url, timeout=self.settings.timeout_seconds, headers={"Accept": "application/json", **extra}, **kw
         )
         if resp.status_code in RETRY_STATUSES:
             self._wait()
             resp = self.session.get(url, timeout=self.settings.timeout_seconds,
-                                    headers={"Accept": "application/json", "User-Agent": BROWSER_UA}, **kw)
+                                    headers={"Accept": "application/json", "User-Agent": BROWSER_UA, **extra}, **kw)
         if resp.status_code == 429 and self._may_retry_429(url):
             _throttle_pause(resp, url)
             self._wait()
             resp = self.session.get(url, timeout=self.settings.timeout_seconds,
-                                    headers={"Accept": "application/json"}, **kw)
+                                    headers={"Accept": "application/json", **extra}, **kw)
             self._note_429(url, resp)
         if _transient(resp):
             time.sleep(TRANSIENT_RETRY_SECONDS)
             self._wait()
             resp = self.session.get(url, timeout=self.settings.timeout_seconds,
-                                    headers={"Accept": "application/json"}, **kw)
+                                    headers={"Accept": "application/json", **extra}, **kw)
         _raise_with_body(resp)
         return resp.json()
 
