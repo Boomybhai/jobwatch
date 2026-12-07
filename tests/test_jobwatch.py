@@ -2352,3 +2352,16 @@ def test_job_page_title_skips_menu_h1s_when_og_title_has_site_suffix():
             '<nav><h1>Find Jobs at energy companies.</h1><h1>Learn more about us.</h1></nav>'
             '<main><h1>Pipeline Engineer</h1><p>Rotterdam</p></main></body></html>')
     assert parse_job_page(html)["title"] == "Pipeline Engineer"
+
+
+def test_all_rd_titles_are_favourites():
+    """2026-12-07: every R&D title alerts directly; seniority, software and market research stay out."""
+    from jobwatch.filters import is_favourite, title_ok
+    s = load_settings(ROOT / "config.yaml")
+    for t in ["R&D Scientist", "R & D Engineer", "Research Engineer", "Junior Scientist", "Development Engineer",
+              "Innovation Engineer", "R&I Engineer", "Promovendus", "PhD candidate", "Ontwikkelingsingenieur"]:
+        j = Job("x", t, "u")
+        assert title_ok(j, s) and is_favourite(j, s), t
+    for t in ["Senior Scientist", "R&D Manager", "R&D Intern", "Software Developer R&D", "Market Research Analyst",
+              "UX Researcher"]:
+        assert not title_ok(Job("x", t, "u"), s), t

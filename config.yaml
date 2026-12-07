@@ -389,6 +389,39 @@ include_keywords:
   - applications specialist
   - applicatiespecialist
   - application development
+  # R&D - every research & development title (added 2026-12-07 on request: "all possible R&D positions")
+  - r&d
+  - r & d
+  - r+d
+  - r&i
+  - research & development
+  - research and innovation
+  - research & innovation
+  - research
+  - research engineer
+  - research scientist
+  - research fellow
+  - scientist
+  - scientists
+  - development engineer
+  - development scientist
+  - development chemist
+  - process development
+  - technology development
+  - innovation
+  - innovation engineer
+  - innovatie
+  - onderzoek
+  - ontwikkelingsingenieur
+  - ontwikkelingsengineer
+  - ontwikkelingschemicus
+  - phd
+  - ph.d.
+  - postdoc
+  - post-doc
+  - postdoctoral
+  - promovendus
+  - promotieonderzoek
 # ...and NONE of these words.
 exclude_keywords:
   # IT "application specialist" / applicatiebeheer jobs
@@ -474,6 +507,14 @@ exclude_keywords:
   - heftruck
   - orderpicker
   - magazijnmedewerker
+  # "research" is an R&D word (2026-12-07), but these research titles are not R&D
+  - market research
+  - marktonderzoek
+  - ux research
+  - ux researcher
+  - user research
+  - user researcher
+  - equity research
   # postings a site still lists but marks as closed (e.g. Wetsus PhD projects), added 2026-11-14
   - (closed)
   - (gesloten)
@@ -830,6 +871,39 @@ favourite_keywords:
   - applications specialist
   - applicatiespecialist
   - application development
+  # R&D - every research & development title (added 2026-12-07 on request: "all possible R&D positions")
+  - r&d
+  - r & d
+  - r+d
+  - r&i
+  - research & development
+  - research and innovation
+  - research & innovation
+  - research
+  - research engineer
+  - research scientist
+  - research fellow
+  - scientist
+  - scientists
+  - development engineer
+  - development scientist
+  - development chemist
+  - process development
+  - technology development
+  - innovation
+  - innovation engineer
+  - innovatie
+  - onderzoek
+  - ontwikkelingsingenieur
+  - ontwikkelingsengineer
+  - ontwikkelingschemicus
+  - phd
+  - ph.d.
+  - postdoc
+  - post-doc
+  - postdoctoral
+  - promovendus
+  - promotieonderzoek
 
 # true  = ONLY alert on favourites (chemical / process engineering titles)
 # false = alert on everything that passes section 1, favourites starred and listed first
