@@ -371,6 +371,29 @@ def resolve(f: Fetcher, company: Company, cache: dict, force: bool = False) -> C
     return dataclasses.replace(company, adapter=hit["adapter"], url=hit["url"])
 
 
+RECHECK_EMPTY_DAYS = 1  # a page discovery picked that lists nothing: look again after this long
+
+
+def expire_soon(cache: dict, days: float = RECHECK_EMPTY_DAYS) -> None:
+    """Make the cached discovery expire within `days` (not the usual REDISCOVER_DAYS).
+
+    For a page that discovery picked instead of the one in companies.csv and that lists no
+    jobs: discovery may have followed the wrong link once (e.g. a 'working here' page while the
+    careers page itself lists the jobs), and that choice would otherwise stick for two weeks."""
+    from datetime import datetime, timedelta, timezone
+
+    hit = cache.get("discovered")
+    if not hit:
+        return
+    latest = datetime.now(timezone.utc) - timedelta(days=REDISCOVER_DAYS - days)
+    try:
+        at = datetime.fromisoformat(hit["at"])
+    except Exception:
+        return
+    if at > latest:
+        hit["at"] = latest.isoformat(timespec="seconds")
+
+
 def invalidate(cache: dict) -> None:
     """Force rediscovery next run (after errors or an empty result)."""
     if "discovered" in cache:

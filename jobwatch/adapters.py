@@ -819,6 +819,14 @@ CTA_ONLY = {"apply", "apply now", "apply here", "solliciteer", "solliciteer nu",
 _CTA_SQUASHED = {re.sub(r"\s+", "", c) for c in CTA_ONLY}
 _JOB_CTA_SQUASHED = {re.sub(r"\s+", "", c) for c in
                      ("bekijk vacature", "bekijk deze vacature", "view job", "view vacancy", "voir l'offre")}
+# a plain "Read more" button counts as a job link when its link ends in a job title
+# (PureBlue: "Lees meer" -> /nl/process-engineer, next to product pages at /nl/<slug>)
+_READ_MORE_SQUASHED = {re.sub(r"\s+", "", c) for c in ("read more", "lees meer", "meer info")}
+ROLE_SLUG_RE = re.compile(
+    r"(?:^|-)(?:engineer|ingenieur|manager|operator|technician|technicus|monteur|analyst|specialist|"
+    r"scientist|chemist|chemicus|coordinator|co[oö]rdinator|adviseur|advisor|planner|inspector|"
+    r"internship|intern|stage|stagiair|trainee|werkvoorbereider|projectleider|laborant|"
+    r"medewerker)(?:-\d{1,3})?$", re.I)
 _LETTER_SPACED_RE = re.compile(r"^(?:\S ){3,}\S$")  # "A p p l y N o w" (one element per letter)
 _LISTING_SEG_RE = re.compile(r"^(jobs?|vacatures?|vacanc(y|ies)|careers?|carriere|werken-bij|positions?|openings?)$", re.I)
 
@@ -873,7 +881,10 @@ def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
                         JOBTOOLZ_JOB_RE.match(parts.path) and not JOBTOOLZ_NOT_JOBS.search(parts.path))
         # a "Bekijk vacature" / "View job" button names a job whatever its link looks like
         # (HKB: /nl/projectmanager-1); "Read more" alone does not
-        job_button = cta and squashed in _JOB_CTA_SQUASHED and parts.netloc == urlsplit(base_url).netloc
+        same_host = parts.netloc == urlsplit(base_url).netloc
+        last_seg = ([x for x in parts.path.split("/") if x][-1:] or [""])[0]
+        job_button = cta and same_host and (squashed in _JOB_CTA_SQUASHED or (
+            squashed in _READ_MORE_SQUASHED and bool(ROLE_SLUG_RE.search(last_seg))))
         if (not homerun_job and not jobtoolz_job and not job_button
                 and not JOBLINK_RE.search(parts.path + "?" + parts.query)
                 and not ATS_JOBLINK_RE.search(parts.netloc + parts.path)):

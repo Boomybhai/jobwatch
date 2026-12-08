@@ -9,7 +9,7 @@ from pathlib import Path
 from . import notify, wintask
 from .app_paths import app_dir, is_frozen, load_env_file
 from .adapters import check_company, detect_adapter, live_page_extras
-from .discover import invalidate, resolve
+from .discover import expire_soon, invalidate, resolve
 from .enrich import enrich
 from .config import load_companies, load_settings, passes_priority
 from .fetch import Fetcher
@@ -67,6 +67,8 @@ def run(args: argparse.Namespace) -> int:
                 state.forget(company.name, "workday_last_try")  # throttled, not read -> next run
             if _should_rediscover(company, source, result):
                 invalidate(cache)  # feed moved or broke -> look again next run
+            elif _discovered_page_empty(company, source, result):
+                expire_soon(cache)  # discovery may have picked the wrong page -> look again tomorrow
             if result.error:
                 streak = state.record_error(company.name, result.error)
                 log.info("[%d/%d] %-45s ERROR (%s) %s", i, len(companies), company.name[:45], result.method, result.error[:80])
@@ -329,6 +331,12 @@ def _should_rediscover(company, source, result) -> bool:
     if source.adapter != "html":
         return bool(result.error or not result.jobs)
     return bool(result.error) and source.url.rstrip("/") != company.url.rstrip("/")
+
+
+def _discovered_page_empty(company, source, result) -> bool:
+    """An html page that discovery picked (not the one in companies.csv) and that lists no jobs."""
+    return (source.adapter == "html" and not result.error and not result.jobs
+            and bool(source.url) and source.url.rstrip("/") != company.url.rstrip("/"))
 
 
 def _throttled(fetcher, url: str) -> bool:

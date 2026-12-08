@@ -2386,3 +2386,51 @@ def test_university_phd_needs_a_field_fit():
     assert not is_favourite(Job("TU", "PhD candidate in Constitutional Law", "u"), s, academic=True)
     assert is_favourite(Job("TU", "Postdoc in catalysis", "u"), s, academic=True)
     assert is_favourite(Job("TU", "PhD chemical engineering", "u"), s, academic=True)
+
+
+def test_empty_discovered_page_is_rechecked_within_a_day():
+    """Discovery once followed a 'working here' link to a page with no jobs, while the careers
+    page in companies.csv lists them (NEO NL). That choice must not stick for two weeks."""
+    import dataclasses
+    from datetime import datetime, timedelta, timezone
+
+    from jobwatch import discover as d
+    from jobwatch.cli import _discovered_page_empty
+    from jobwatch.models import CheckResult
+
+    c = Company("NEO", "https://www.example.com/werken-bij/")
+    picked = dataclasses.replace(c, adapter="html", url="https://www.example.com/contact/werken-bij-neo/")
+    same = dataclasses.replace(c, adapter="html")
+    job = Job(company="NEO", title="Engineer", url="u", id="u")
+    assert _discovered_page_empty(c, picked, CheckResult(picked))
+    assert not _discovered_page_empty(c, same, CheckResult(same))                     # csv page: keep
+    assert not _discovered_page_empty(c, picked, CheckResult(picked, jobs=[job]))     # has jobs
+    assert not _discovered_page_empty(c, picked, CheckResult(picked, error="x"))      # errors: invalidate
+
+    now = datetime.now(timezone.utc)
+    cache = {"discovered": {"from": c.url, "adapter": "html", "url": picked.url,
+                            "at": now.isoformat(timespec="seconds"), "v": d.DISCOVER_VERSION}}
+    d.expire_soon(cache)
+    age = now - datetime.fromisoformat(cache["discovered"]["at"])
+    assert timedelta(days=d.REDISCOVER_DAYS - 1) - timedelta(minutes=1) <= age <= timedelta(days=d.REDISCOVER_DAYS - 1, minutes=1)
+    old = (now - timedelta(days=d.REDISCOVER_DAYS - 0.5)).isoformat(timespec="seconds")
+    cache["discovered"]["at"] = old
+    d.expire_soon(cache)
+    assert cache["discovered"]["at"] == old                     # already due sooner: unchanged
+    d.expire_soon({})                                           # no cache entry: no error
+
+
+def test_html_read_more_button_counts_when_its_link_ends_in_a_job_title():
+    # PureBlue: each job card's only link is "Lees meer" -> /nl/<job-title>, next to product pages
+    html = """<main>
+      <div class="item"><h3>Process Engineer</h3><a href="/nl/process-engineer">Lees meer</a></div>
+      <div class="item"><h3>Electrical Engineer</h3><a href="/nl/electrical-engineer">Lees meer</a></div>
+      <a href="/nl/contact">Solliciteer nu!</a>
+      <a href="/nl/hybride-ketel">Lees meer</a>
+      <a href="/nl/engineering">Read more</a>
+      <a href="https://other.example/nl/process-engineer">Read more</a>
+    </main>"""
+    jobs = parse_html_jobs(html, "https://pureblue.nl/nl/werken-bij", "PureBlue")
+    assert [j.url for j in jobs] == ["https://pureblue.nl/nl/process-engineer",
+                                     "https://pureblue.nl/nl/electrical-engineer"]
+    assert jobs[0].title.lower() == "process engineer"
