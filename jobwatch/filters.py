@@ -28,6 +28,17 @@ WANTED_COUNTRIES = [
     "netherlands", "nederland", "the netherlands", "pays-bas", "niederlande", "paesi bassi",
     "belgium", "belgië", "belgie", "belgique", "belgien",
 ]  # India was dropped from the wanted places on 2026-11-03 (config.yaml)
+# Belgian places, only used to label a job "Belgium" or "Netherlands" in alerts
+BELGIAN_PLACES = [
+    "belgium", "belgië", "belgie", "belgique", "belgien", "antwerp", "antwerpen", "anvers",
+    "brussels", "bruxelles", "brussel", "ghent", "gent", "liège", "liege", "luik", "zwijnaarde",
+    "geel", "kallo", "zandvliet", "tessenderlo", "mechelen", "leuven", "hasselt", "genk", "lommel",
+    "kortrijk", "brugge", "bruges", "oostende", "ostend", "aalst", "namur", "charleroi", "mons",
+    "wavre", "louvain-la-neuve", "feluy", "seneffe", "beveren", "zelzate", "evergem", "lillo",
+    "bornem", "willebroek", "puurs", "beerse", "zaventem", "diegem", "vilvoorde", "nivelles",
+    "wetteren", "zedelgem", "oudenaarde", "ninove", "dendermonde", "sint-niklaas", "turnhout",
+    "herentals", "wommelgem", "machelen", "wilrijk", "hoboken", "ieper", "roeselare", "waregem",
+]
 FOREIGN_COUNTRIES = [
     "united states", "usa", "u.s.a.", "united kingdom", "germany", "deutschland", "duitsland", "france",
     "frankrijk", "spain", "españa", "italy", "italia", "switzerland", "schweiz", "austria", "sweden",
@@ -229,6 +240,13 @@ def resolve_location(job: Job, settings: Settings) -> bool:
 
 def _country_label(job: Job) -> str:
     """Short location to show in alerts for a job placed via its page: 'Netherlands' or 'Belgium'."""
+    # the title and link name the job's own place ("/job/Wetteren-Research-Chemist/"); check them
+    # first, so a description that mentions the Netherlands or "Benelux" doesn't relabel it
+    own = _fold(" ".join([job.title, _url_words(job.url)]))
+    if _contains_any(own, BELGIAN_PLACES):
+        return "Belgium"
+    if _contains_any(own, ["netherlands", "nederland", "holland"]):
+        return "Netherlands"
     text = _fold(" ".join([job.title, _url_words(job.url), job.description[:6000]]))
     for label, words in (("Netherlands", ["netherlands", "nederland", "holland"]),
                          ("Belgium", ["belgium", "belgië", "belgie", "belgique"])):

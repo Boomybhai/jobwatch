@@ -1119,6 +1119,19 @@ def test_unknown_location_resolved_from_job_page(settings):
     assert not resolve_location(Job("X", "Process Engineer", "https://careers.example.in/job/6"), settings)
 
 
+def test_country_label_prefers_place_in_link_over_description(settings):
+    """A Belgian place in the job link wins over 'Netherlands' / 'Benelux' in the description."""
+    j = Job("Ajinomoto", "Research Chemist", "https://jobs.ajinomoto-be.com/job/Wetteren-Research-Chemist/1375051357/",
+            description="We serve customers in Belgium and the Netherlands. Dutch or English. " * 10)
+    assert resolve_location(j, settings) and j.location == "Belgium"
+    a = Job("Atlas Copco", "Antwerp R&D Engineer", "https://www.jobs.atlascopcogroup.com/job/Antwerp-R&D-Engineer/1/",
+            description="Customers across the Netherlands and Germany. " * 10)
+    assert resolve_location(a, settings) and a.location == "Belgium"
+    n = Job("X", "Process Engineer", "https://careers.example.com/job/Rotterdam-Netherlands/2",
+            description="Our plant in Belgium works with the Rotterdam team. " * 10)
+    assert resolve_location(n, settings) and n.location == "Netherlands"
+
+
 def test_run_drops_foreign_and_keeps_dutch(tmp_path, monkeypatch):
     """End to end: a sitemap company with one Dutch and one US posting, location only on the job page."""
     import jobwatch.cli as cli
