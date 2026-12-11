@@ -86,7 +86,7 @@ Apollo Tyres Global R&D B.V.,Medium,"Coatings, materials & composites",https://a
 Applied Materials Europe B.V.,Medium,High-tech & semiconductors,https://jobs.appliedmaterials.com/sitemap.xml,yes,auto,auto,Radancy job sitemap,
 ARCADIS Nederland B.V.,Medium,"Engineering, consulting & inspection",https://jobs.arcadis.com/careers?domain=arcadis.com&location=Netherlands,yes,eightfold,auto,Eightfold job feed (Netherlands),careers URL found by web search 2026-11-03
 Ardena Oss B.V.,Medium,"Pharma, biotech & medtech",https://careers.ardena.com/,yes,auto,auto,Careers page,
-ASM International N.V.,Medium,High-tech & semiconductors,https://www.asm.com/open-vacancies,yes,auto,auto,Careers page,
+ASM International N.V.,Medium,High-tech & semiconductors,https://job-boards.greenhouse.io/asm,yes,greenhouse,auto,Greenhouse board (global - filter Netherlands/Belgium),"2026-12-11: asm.com/open-vacancies showed only 60 of 548 jobs and labelled them all Netherlands (a Japan role alerted) - switched to its Greenhouse board, which has real locations (Almere, Leuven)"
 Astellas Pharma Europe B.V.,Medium,"Pharma, biotech & medtech",https://www.astellas.com/en/careers,yes,auto,auto,Careers page,
 Avient Protective Materials Services B.V.,Medium,"Coatings, materials & composites",https://www.avient.com/career-opportunities,yes,auto,auto,Careers page (global — filter Netherlands),careers URL found by web search 2026-11-03
 Aviko B.V.,Medium,FMCG & food,https://careers.smartrecruiters.com/aviko,yes,auto,auto,Open application,
@@ -234,7 +234,7 @@ Waterschap Limburg,Medium,"Water, waste & circular",https://www.waterschaplimbur
 Waterschap Rijn en IJssel,Medium,"Water, waste & circular",https://www.wrij.nl/,yes,auto,auto,Website (werken bij),
 Waterschap Rivierenland,Medium,"Water, waste & circular",https://www.waterschaprivierenland.nl/,yes,auto,auto,Website (werken bij),
 Wood Group UK Limited - The Netherlands Branch,Medium,"Engineering, consulting & inspection",https://ehif.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs,yes,auto,auto,Oracle Cloud job feed,
-Yokogawa Europe B.V.,Medium,Process equipment & instrumentation,https://www.yokogawa.com/eu/about/careers/,yes,auto,auto,Careers page (Europe),
+Yokogawa Europe B.V.,Medium,Process equipment & instrumentation,https://wd3.myworkdaysite.com/recruiting/yokogawa/yokogawa-career-site,laptop,workday,auto,Workday job feed (global - filter Netherlands/Belgium),"2026-12-11: the yokogawa.com sitemap gave 25 careers marketing pages (not jobs) and took 2-3 min a run - switched to Workday (12 NL/BE jobs; laptop only: Workday blocks GitHub)"
 zepp.solutions B.V.,Medium,Startups & scale-ups,https://zepp.solutions/en/careers/opportunities/,yes,auto,auto,Careers page (has open applications),
 Zeton B.V.,Medium,"Engineering, consulting & inspection",https://www.werkenbijzeton.nl/,yes,auto,auto,Careers page,
 3M Nederland B.V.,Low,Chemicals & process,https://3m.wd1.myworkdayjobs.com/Search,laptop,workday,auto,Careers page (Benelux),"2026-11-16: 3mnederland.nl careers page refuses automated reads (403, 0 jobs); switched to 3M's Workday (NL/BE filter); 2026-11-27 paused: Workday blocks the GitHub runners (429 every run since Nov 24) - set enabled=yes to try again; 2026-12-01: enabled=laptop - checked by the laptop .exe, skipped on GitHub"

@@ -2447,3 +2447,13 @@ def test_html_read_more_button_counts_when_its_link_ends_in_a_job_title():
     assert [j.url for j in jobs] == ["https://pureblue.nl/nl/process-engineer",
                                      "https://pureblue.nl/nl/electrical-engineer"]
     assert jobs[0].title.lower() == "process engineer"
+
+
+def test_technical_university_boilerplate_is_not_a_description_fit(settings):
+    from jobwatch.filters import description_fit
+    # University of Twente's footer is on every posting, so it says nothing about the job
+    boiler = ("PhD position on data-driven support at work. The University of Twente is a technical "
+              "university with a people-first approach. De Universiteit Twente is een technische universiteit.")
+    assert description_fit(boiler, settings) == ""
+    assert description_fit("You hold an MSc degree from a technical university.", settings)
+    assert description_fit("Je hebt een master aan een technische universiteit afgerond.", settings)

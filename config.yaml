@@ -1102,7 +1102,13 @@ description_keywords:
   - technical education
   - technical bachelor
   - technical master
-  - technical university
+  # not just "technical university": every University of Twente / TU Delft / TU/e posting says
+  # "... is a technical university", so that would pass every PhD there
+  - degree from a technical university
+  - degree at a technical university
+  - graduated from a technical university
+  - master from a technical university
+  - msc from a technical university
   - bsc or msc in a technical
   - master's degree in a technical
   - bachelor's degree in a technical
@@ -1110,7 +1116,8 @@ description_keywords:
   - technische achtergrond
   - technische studie
   - technisch georiënteerde
-  - technische universiteit
+  - aan een technische universiteit
+  - van een technische universiteit
   - bèta
   - beta-opleiding
   - bètastudie
