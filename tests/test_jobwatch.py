@@ -2457,3 +2457,14 @@ def test_technical_university_boilerplate_is_not_a_description_fit(settings):
     assert description_fit(boiler, settings) == ""
     assert description_fit("You hold an MSc degree from a technical university.", settings)
     assert description_fit("Je hebt een master aan een technische universiteit afgerond.", settings)
+
+
+# 2026-12-12: Cornerstone cards rendered before the page filled them in
+def test_parse_html_jobs_skips_placeholder_titles():
+    base = "https://nippongases.csod.com/ux/ats/careersite/4/home?c=nippongases&lang=en-GB"
+    req = "https://nippongases.csod.com/ux/ats/careersite/4/home/requisition/{}?c=nippongases&lang=en-GB"
+    html = (f'<a href="{req.format(2270)}">Storingstechnieker</a>'
+            f'<a href="{req.format(2232)}">***JOB TITLE***</a>'
+            f'<a href="{req.format(2233)}">{{{{jobTitle}}}}</a>')
+    jobs = parse_html_jobs(html, base, "Nippon Gases")
+    assert [j.title for j in jobs] == ["Storingstechnieker"]

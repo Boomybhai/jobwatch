@@ -831,6 +831,10 @@ _LETTER_SPACED_RE = re.compile(r"^(?:\S ){3,}\S$")  # "A p p l y N o w" (one ele
 _LISTING_SEG_RE = re.compile(r"^(jobs?|vacatures?|vacanc(y|ies)|careers?|carriere|werken-bij|positions?|openings?)$", re.I)
 
 
+# template text in a job card that the page had not filled in yet (Cornerstone: "***JOB TITLE***")
+PLACEHOLDER_TITLE_RE = re.compile(r"^[\W_]*job[\W_]*title[\W_]*$|\{\{.*\}\}", re.I)
+
+
 def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
     soup = BeautifulSoup(html, "lxml")
     homerun = _is_homerun(soup, base_url)
@@ -869,6 +873,8 @@ def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
         cta = squashed in _CTA_SQUASHED
         if not cta and (not (6 <= len(text) <= 140) or text.lower() in NAV_WORDS):
             continue
+        if PLACEHOLDER_TITLE_RE.search(text):
+            continue  # a card not filled in yet; read it next run, or its real title never alerts
         absolute = urljoin(base_url, href).split("#")[0]
         if absolute.rstrip("/") == base_url.rstrip("/"):
             continue
