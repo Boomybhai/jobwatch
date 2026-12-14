@@ -270,6 +270,9 @@ def vacancy_link(html: str, url: str) -> str | None:
         if same_site and _lang_of(parts.path) and _lang_of(parts.path) != _lang_of(here.path) \
                 and _lang_of(here.path) is not None:
             continue  # the same page in another language (/fr/carrieres when we're on /en/careers)
+        if same_site and _lang_of(parts.path) and _lang_of(here.path) is None \
+                and LANG_SEG_RE.sub("/", parts.path).rstrip("/") == here.path.rstrip("/"):
+            continue  # a translation of this very page (/ar/get-involved/careers/ when we're on /get-involved/careers/)
         if re.search(r"vacature|vacanc|jobs?\b|openings|positions", text + parts.path, re.I):
             score += 1
         if score > best_score:

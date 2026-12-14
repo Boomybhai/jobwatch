@@ -1382,6 +1382,14 @@ def test_vacancy_link_skips_other_language_versions():
     assert vacancy_link(html, "https://acme.com/en/careers") == "https://acme.com/en/careers/vacancies"
 
 
+def test_vacancy_link_skips_translation_of_page_without_language_prefix():
+    from jobwatch.discover import vacancy_link
+    html = '<a href="/ar/get-involved/careers/">Careers</a><a href="/nl/careers/">Careers</a>'
+    url = "https://acme.org/get-involved/careers/"
+    assert vacancy_link(html, url) == "https://acme.org/nl/careers/"  # a different page is still followed
+    assert vacancy_link('<a href="/ar/get-involved/careers/">Careers</a>', url) is None
+
+
 def test_discover_stays_on_page_when_followed_link_has_no_jobs_either():
     from jobwatch.discover import discover
     pages = {"https://acme.com/careers": '<p>We are hiring!</p><a href="/careers/our-culture">Working at Acme: careers</a>',
