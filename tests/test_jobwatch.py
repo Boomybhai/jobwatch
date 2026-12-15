@@ -1679,6 +1679,15 @@ def test_thank_you_pages_in_sitemaps_are_not_jobs():
     assert is_job_url("https://www.brunel.net/en-nl/jobs/middelbaar-veiligheidskundige-tr-308399")
 
 
+def test_talentbrew_category_pages_in_sitemaps_are_not_jobs():
+    from jobwatch.discover import is_job_url
+    base = "https://jobs.veolia.com/fr/"
+    assert not is_job_url(base + "emplois/neuquen-operations-expertise-technique-r-and-d-laboratoire-jobs/2702/32139200/3865483-3843122/3")
+    assert not is_job_url(base + "emplois/belgium-jobs/2702/2802361/2")
+    assert is_job_url(base + "emploi/guerville/cadre-d-exploitation/3091/47779748864")
+    assert is_job_url("https://jobs.thermofisher.com/global/en/job/R-01377063/Supply-Chain-Buyer")
+
+
 def test_sitemap_candidates_try_own_host_before_foreign_robots_sitemap():
     from jobwatch.discover import sitemap_candidates
     robots = "User-agent: *\r\nAllow: /\r\n\r\nSitemap: https://werk.ah.nl/sitemap.xml"

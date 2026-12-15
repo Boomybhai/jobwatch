@@ -107,6 +107,10 @@ def is_job_url(url: str) -> bool:
         return False
     if THANKS_RE.search(last):
         return False
+    # Radancy/TalentBrew search pages per category or place: '/fr/emplois/<category>-jobs/2702/321/3'
+    # (job pages are '/fr/emploi/<city>/<title>/2702/<id>')
+    if re.search(r"-(?:jobs|emplois|vacatures)$", tail[0], re.I) and all(re.fullmatch(r"[\d-]+", s) for s in tail[1:]):
+        return False
     # a job page has an id (digits) or a descriptive slug
     return bool(re.search(r"\d", "/".join(tail)) or any(s.count("-") + s.count("_") >= 2 for s in tail))
 
