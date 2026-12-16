@@ -828,6 +828,8 @@ ROLE_SLUG_RE = re.compile(
     r"internship|intern|stage|stagiair|trainee|werkvoorbereider|projectleider|laborant|"
     r"medewerker)(?:-\d{1,3})?$", re.I)
 _LETTER_SPACED_RE = re.compile(r"^(?:\S ){3,}\S$")  # "A p p l y N o w" (one element per letter)
+# a filter link's text ends in its number of hits: 'Environmental Consultant (1)'
+_FACET_COUNT_RE = re.compile(r"\(\d+\)\s*$")
 _LISTING_SEG_RE = re.compile(r"^(jobs?|vacatures?|vacanc(y|ies)|careers?|carriere|werken-bij|positions?|openings?)$", re.I)
 
 
@@ -875,6 +877,8 @@ def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
             continue
         if PLACEHOLDER_TITLE_RE.search(text):
             continue  # a card not filled in yet; read it next run, or its real title never alerts
+        if _FACET_COUNT_RE.search(text) and _LISTING_SEG_RE.match(urlsplit(href).path.rstrip("/").rsplit("/", 1)[-1]):
+            continue  # a search filter with its hit count (aecom.jobs: 'Environmental Consultant (1)' -> /job-titles/<x>/jobs/)
         absolute = urljoin(base_url, href).split("#")[0]
         if absolute.rstrip("/") == base_url.rstrip("/"):
             continue

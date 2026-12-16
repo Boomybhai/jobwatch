@@ -1688,6 +1688,17 @@ def test_talentbrew_category_pages_in_sitemaps_are_not_jobs():
     assert is_job_url("https://jobs.thermofisher.com/global/en/job/R-01377063/Supply-Chain-Buyer")
 
 
+def test_search_filter_links_with_hit_counts_are_not_jobs():
+    # aecom.jobs lists title filters ("Environmental Consultant (1)") next to the jobs themselves
+    from jobwatch.adapters import parse_html_jobs
+    html = ('<main><a href="/locations/nld/job-titles/environmental-consultant/jobs/">Environmental Consultant (1)</a>'
+            '<a href="/den-haag-nld/environmental-consultant/ABC123/job/">Environmental Consultant</a>'
+            '<a href="/vacatures/process-engineer-12">Process Engineer (2)</a></main>')
+    urls = {j.url for j in parse_html_jobs(html, "https://aecom.jobs/locations/nld/jobs/", "AECOM")}
+    assert urls == {"https://aecom.jobs/den-haag-nld/environmental-consultant/ABC123/job/",
+                    "https://aecom.jobs/vacatures/process-engineer-12"}
+
+
 def test_sitemap_candidates_try_own_host_before_foreign_robots_sitemap():
     from jobwatch.discover import sitemap_candidates
     robots = "User-agent: *\r\nAllow: /\r\n\r\nSitemap: https://werk.ah.nl/sitemap.xml"
