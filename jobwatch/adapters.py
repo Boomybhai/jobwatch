@@ -655,12 +655,20 @@ def fetch_eightfold(f: Fetcher, company: Company, max_jobs: int) -> list[Job]:
 ID_TOKEN_RE = re.compile(r"^(?:[a-z]{0,4}\d[\w]*|[0-9a-f]{8,}|[0-9a-f-]{20,})$", re.I)
 
 
+# a language-country tag at the end of a slug: '…/young-graduate-process-engineer_96991_nl-nl'
+_SLUG_LOCALE_TAIL_RE = re.compile(
+    r"[-_](?:nl|en|fr|de|es|it|pt|pl|cs|da|sv|fi|hu|ro)[-_](?:nl|be|gb|uk|us|fr|de|lu|ch|at|es|it|pt|pl|cz|dk|se|fi|hu|ro|ie)$",
+    re.I,
+)
+
+
 def title_from_url(url: str) -> str:
     """'…/jobs/12345/process-engineer-rotterdam-r0123' -> 'Process Engineer Rotterdam'."""
     segs = [s for s in urlsplit(url).path.split("/") if s]
     best = ""
     for seg in segs:
         seg = re.sub(r"\.(html?|aspx|php)$", "", seg, flags=re.I)
+        seg = _SLUG_LOCALE_TAIL_RE.sub("", seg)  # '…_96991_nl-nl' (UNILIN) -> no 'nl nl' in the title
         words = [w for w in re.split(r"[-_+]|%20", seg) if w and not ID_TOKEN_RE.match(w)]
         cand = " ".join(words)
         if len(cand) > len(best) and len(words) >= 2:
@@ -754,7 +762,7 @@ def fetch_sitemap(f: Fetcher, company: Company) -> list[Job]:
 
 # -------------------------------------------------------------- plain HTML
 JOBLINK_RE = re.compile(
-    r"(job|jobs|vacat|vacanc|position|opening|requisition|stelle|phd-project|/o/|/vacature|careers?[^/]*/[^/?]+/?(?:\?|$)|werken-?bij[^/]*/[^/?]+/?(?:\?|$)|join-?us/[^/?]+/?(?:\?|$)|offres?-(?:d-?|de-)?emplois?/[^/?]+/?(?:\?|$)|/offers?/[^/?]+/?(?:\?|$)|/banen/[^/?]+)",
+    r"(job|jobs|vacat|vacanc|position|opening|requisition|stelle|phd-project|/o/|/vacature|careers?[^/]*/[^/?]+/?(?:\?|$)|/hiring/[^/?]+/?(?:\?|$)|werken-?bij[^/]*/[^/?]+/?(?:\?|$)|join-?us/[^/?]+/?(?:\?|$)|offres?-(?:d-?|de-)?emplois?/[^/?]+/?(?:\?|$)|/offers?/[^/?]+/?(?:\?|$)|/banen/[^/?]+)",
     re.I,
 )
 # job pages on an ATS host whose path has no job word (Emply: neonl.career.emply.com/ad/<title>/<code>/nl)
@@ -775,7 +783,7 @@ def _is_filter_link(parts, base_url: str) -> bool:
 
 
 # "Read more" button text inside a job card link: "Ingénieur fiabilité Voir l'offre" -> the title
-CTA_TAIL_RE = re.compile(r"\s+(?:voir l['’]offre|read more|view job|view vacancy|lees meer|bekijk vacature|meer info)\s*$", re.I)
+CTA_TAIL_RE = re.compile(r"\s+(?:voir l['’]offre|read more|view job|view vacancy|lees meer|bekijk vacature|meer info|more information)\s*$", re.I)
 NAV_WORDS = {
     "jobs", "vacancies", "vacatures", "careers", "carrière", "all jobs", "alle vacatures",
     "search jobs", "view all jobs", "job search", "apply", "apply now", "solliciteer",

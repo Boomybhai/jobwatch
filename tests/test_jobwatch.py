@@ -2496,3 +2496,21 @@ def test_parse_html_jobs_skips_placeholder_titles():
             f'<a href="{req.format(2233)}">{{{{jobTitle}}}}</a>')
     jobs = parse_html_jobs(html, base, "Nippon Gases")
     assert [j.title for j in jobs] == ["Storingstechnieker"]
+
+
+def test_title_from_url_drops_trailing_locale_tag():
+    from jobwatch.adapters import title_from_url
+    url = "https://jobs.unilin.com/en/jobs/young-graduate-process-engineer_96991_nl-nl"
+    assert title_from_url(url) == "Young graduate process engineer"
+    # a slug without a locale tag keeps all its words
+    assert title_from_url("https://x.nl/vacatures/process-engineer-den-bosch") == "Process engineer den bosch"
+
+
+def test_parse_html_jobs_reads_hiring_links_and_drops_more_information():
+    html = """<section><h2>CelSian has the following open positions</h2>
+      <a href="https://www.celsian.com/hiring/glass-technologist"><span><strong>Glass technologist</strong>
+      <ul><li>Eindhoven</li></ul></span><span>More information</span></a>
+      <a href="https://www.celsian.com/hiring/">Hiring</a></section>"""
+    jobs = parse_html_jobs(html, "https://www.celsian.com/career", "CelSian")
+    assert [j.url for j in jobs] == ["https://www.celsian.com/hiring/glass-technologist"]
+    assert jobs[0].title == "Glass technologist Eindhoven"
