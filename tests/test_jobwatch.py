@@ -1725,6 +1725,17 @@ def test_sitemap_candidates_prefer_careers_page_locale_over_foreign_language():
         cands.index("https://jobs.thermofisher.com/it/it/sitemap_index.xml")
 
 
+def test_sitemap_candidates_upgrade_http_robots_sitemap_on_https_site():
+    from jobwatch.discover import sitemap_candidates
+    robots = "Sitemap: http://www.pepsicojobs.com/sitemap.xml\n"
+    cands = sitemap_candidates(FakeFetcher(html=robots), "https://www.pepsicojobs.com/main/")
+    assert cands[0] == "https://www.pepsicojobs.com/sitemap.xml"
+    assert not any(c.startswith("http://") for c in cands)
+    # a plain-http careers page keeps http
+    assert sitemap_candidates(FakeFetcher(html=robots), "http://www.pepsicojobs.com/")[0] == \
+        "http://www.pepsicojobs.com/sitemap.xml"
+
+
 
 
 def test_workday_location_facet_with_city_names():
@@ -2514,3 +2525,23 @@ def test_parse_html_jobs_reads_hiring_links_and_drops_more_information():
     jobs = parse_html_jobs(html, "https://www.celsian.com/career", "CelSian")
     assert [j.url for j in jobs] == ["https://www.celsian.com/hiring/glass-technologist"]
     assert jobs[0].title == "Glass technologist Eindhoven"
+
+
+def test_html_card_title_is_the_main_heading_not_a_category_label():
+    from jobwatch.adapters import parse_html_jobs
+    html = """<main>
+      <a href="/join-us/compliance-officer/" class="jobs__item">
+        <h6>Compliance</h6><h3>Compliance Officer</h3><div class="country">Bulgaria, Sofia</div></a>
+      <a href="/join-us/process-engineer/" class="jobs__item">
+        <h6>Production</h6><h3>Process Engineer</h3><div class="country">Belgium, Antwerp</div></a>
+    </main>"""
+    jobs = parse_html_jobs(html, "https://www.huvepharma.com/join-us/", "Huvepharma")
+    assert sorted(j.title for j in jobs) == ["Compliance Officer", "Process Engineer"]
+
+
+def test_job_page_title_from_json_ld_is_unescaped():
+    from jobwatch.enrich import parse_job_page
+    page = ('<html><head><script type="application/ld+json">{"@type": "JobPosting", '
+            '"title": "Superviseur HSE \\u2013 Pr&#233;paration d&#39;Arr&#234;t (H/F)"}</script></head>'
+            '<body><h1>x</h1></body></html>')
+    assert parse_job_page(page)["title"] == "Superviseur HSE \u2013 Pr\u00e9paration d'Arr\u00eat (H/F)"

@@ -874,7 +874,12 @@ def parse_html_jobs(html: str, base_url: str, company: str) -> list[Job]:
                 text = " ".join(h.get_text(" ", strip=True).split()) if h else ""
         # a whole card inside the link (title + teaser text): the heading in it is the job title
         # (bold text only counts when the link text is too long to be a title itself)
-        head = a.find(["h1", "h2", "h3", "h4", "h5", "h6"]) or (a.find(["strong", "b"]) if len(text) > 140 else None)
+        # the most prominent heading, not the first: Huvepharma cards put a small <h6> category
+        # ('Finance') above the <h3> job title
+        heads = [h for h in a.find_all(["h1", "h2", "h3", "h4", "h5", "h6"])
+                 if 6 <= len(h.get_text(" ", strip=True)) <= 140]
+        head = (min(heads, key=lambda h: h.name) if heads else a.find(["h1", "h2", "h3", "h4", "h5", "h6"])) \
+            or (a.find(["strong", "b"]) if len(text) > 140 else None)
         head_text = " ".join(head.get_text(" ", strip=True).split()) if head else ""
         if head_text != text and 6 <= len(head_text) <= 140 and head_text.lower() not in NAV_WORDS:
             text = head_text

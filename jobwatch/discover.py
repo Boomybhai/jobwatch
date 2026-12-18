@@ -139,6 +139,11 @@ def sitemap_candidates(f: Fetcher, host_url: str) -> list[str]:
                       if line.lower().startswith("sitemap:")]
     except Exception:
         pass
+    if parts.scheme == "https":
+        # robots.txt often still names http:// sitemaps (pepsicojobs.com, careers.fluxys.com);
+        # port 80 then times out from the cloud runner, so ask over https like the page itself
+        cands = ["https://" + c[len("http://"):] if c.lower().startswith("http://") else c
+                 for c in cands]
     cands += [base + "/sitemap.xml", base + "/sitemap_index.xml"]
     # the site's own sitemaps first: robots.txt sometimes names another site's sitemap
     # (werkenbijsmurfitwestrock.nl points at werk.ah.nl), which would mix in that site's jobs

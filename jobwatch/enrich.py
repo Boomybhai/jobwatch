@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from html import unescape as _unescape
 
 from bs4 import BeautifulSoup
 
@@ -166,7 +167,8 @@ def parse_job_page(html: str) -> dict:
         # the JSON-LD description is only a teaser (TMC, Novartis: the requirements are cut off),
         # so add what the page itself shows
         found["description"] += " " + page_text
-    found["title"] = re.sub(r"\s+", " ", found["title"])[:140]
+    # JSON-LD titles are sometimes HTML-escaped (nesfircroft.com: "Pr&#233;paration")
+    found["title"] = re.sub(r"\s+", " ", _unescape(found["title"]))[:140]
     return found
 
 
