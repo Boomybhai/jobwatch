@@ -1132,6 +1132,24 @@ def test_country_label_prefers_place_in_link_over_description(settings):
     assert resolve_location(n, settings) and n.location == "Netherlands"
 
 
+def test_country_label_brussels_campus_and_language_switch(settings):
+    """VUB: a Brussels municipality in the link, a partner lab in the Netherlands and the
+    'Nederlands (Nederland)' language switch in the page text still label the job Belgium."""
+    desc = ("Taal English (United Kingdom) Nederlands (Nederland) View profile. "
+            "Part of the PhD takes place at a primate research centre in Rijswijk (The Netherlands). "
+            "Molecular Imaging group, Vrije Universiteit Brussel, Belgium. ") * 5
+    j = Job("VUB", "Doctoral Candidate in nuclear imaging",
+            "https://jobs.vub.be/job/Jette-Doctoral-Candidate-in-nuclear-imaging/1466808433/", description=desc)
+    assert resolve_location(j, settings) and j.location == "Belgium"
+    # no place in the link: both countries named -> the .be site decides
+    k = Job("VUB", "Doctoral Candidate", "https://jobs.vub.be/job/Doctoral-Candidate/1/", description=desc)
+    assert resolve_location(k, settings) and k.location == "Belgium"
+    # the language switch alone doesn't make a Belgian job Dutch
+    b = Job("X", "Process Engineer", "https://careers.example.com/job/2",
+            description="Nederlands (Nederland) English. Our plant in Belgium is growing. " * 10)
+    assert resolve_location(b, settings) and b.location == "Belgium"
+
+
 def test_run_drops_foreign_and_keeps_dutch(tmp_path, monkeypatch):
     """End to end: a sitemap company with one Dutch and one US posting, location only on the job page."""
     import jobwatch.cli as cli

@@ -38,7 +38,12 @@ BELGIAN_PLACES = [
     "bornem", "willebroek", "puurs", "beerse", "zaventem", "diegem", "vilvoorde", "nivelles",
     "wetteren", "zedelgem", "oudenaarde", "ninove", "dendermonde", "sint-niklaas", "turnhout",
     "herentals", "wommelgem", "machelen", "wilrijk", "hoboken", "ieper", "roeselare", "waregem",
+    # Brussels-region municipalities (VUB/ULB campuses): "/job/Jette-Doctoral-Candidate-.../"
+    "jette", "etterbeek", "ixelles", "elsene", "anderlecht", "uccle", "ukkel", "schaerbeek",
+    "schaarbeek", "woluwe", "laeken", "molenbeek",
 ]
+# language switches on job sites ("Nederlands (Nederland)" on every SuccessFactors page) - not a place
+LANGUAGE_SWITCH_RE = re.compile(r"nederlands\s*\((?:nederland|belgi[eë])\)", re.I)
 FOREIGN_COUNTRIES = [
     "united states", "usa", "u.s.a.", "united kingdom", "germany", "deutschland", "duitsland", "france",
     "frankrijk", "spain", "españa", "italy", "italia", "switzerland", "schweiz", "austria", "sweden",
@@ -247,13 +252,17 @@ def _country_label(job: Job) -> str:
         return "Belgium"
     if _contains_any(own, ["netherlands", "nederland", "holland"]):
         return "Netherlands"
-    text = _fold(" ".join([job.title, _url_words(job.url), job.description[:6000]]))
-    for label, words in (("Netherlands", ["netherlands", "nederland", "holland"]),
-                         ("Belgium", ["belgium", "belgië", "belgie", "belgique"])):
-        if _contains_any(text, words):
-            return label
+    text = _fold(LANGUAGE_SWITCH_RE.sub(" ", " ".join([job.title, _url_words(job.url), job.description[:6000]])))
     host = urlsplit(job.url).hostname or ""
-    return {"nl": "Netherlands", "be": "Belgium"}.get(host.rsplit(".", 1)[-1], "Netherlands")
+    site = {"nl": "Netherlands", "be": "Belgium"}.get(host.rsplit(".", 1)[-1], "")
+    named = [label for label, words in (("Netherlands", ["netherlands", "nederland", "holland"]),
+                                        ("Belgium", ["belgium", "belgië", "belgie", "belgique"]))
+             if _contains_any(text, words)]
+    if len(named) == 2 and site:
+        return site  # both countries named (a partner lab abroad): the .nl / .be site decides
+    if named:
+        return named[0]
+    return site or "Netherlands"
 
 
 def is_relevant(job: Job, settings: Settings) -> bool:
