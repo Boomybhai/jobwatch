@@ -336,7 +336,7 @@ def description_fit(text: str, settings: Settings, keywords: list[str] | None = 
         return ""
     t = _fold(text.lower())
     for w in keywords:
-        if _contains_any(t, [_fold(w)]):
+        if _contains_any(t, _variants([w])):
             return w
     return ""
 
@@ -349,6 +349,30 @@ def is_favourite(job: Job, settings: Settings, academic: bool = False) -> bool:
     if academic and settings.academic_generic_keywords:
         words = [w for w in words if w not in settings.academic_generic_keywords]
     return bool(words) and _contains_any(job.title.lower(), words)
+
+
+def _variants(words: list[str]) -> list[str]:
+    """Each keyword as written and without accents ("expérience" -> also "experience"),
+    to match against _fold() text, which holds both forms."""
+    out = []
+    for w in words:
+        for v in _fold(w).split(" | "):
+            if v not in out:
+                out.append(v)
+    return out
+
+
+def early_career(job: Job, settings: Settings) -> str:
+    """Why a job that already passed every filter is starred as a starter job ('' if not):
+    an early-career / graduate-programme title, or a description that says outright
+    that no prior experience is needed. It never lets a job through on its own."""
+    if settings.early_career_title_keywords and _contains_any(
+            _fold(job.title), _variants(settings.early_career_title_keywords)):
+        return "early career"
+    if job.description and settings.no_experience_phrases and _contains_any(
+            _fold(re.sub(r"\s+", " ", job.description)), _variants(settings.no_experience_phrases)):
+        return "no experience needed"
+    return ""
 
 
 def is_academic(group: str, settings: Settings) -> bool:

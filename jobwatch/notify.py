@@ -36,7 +36,7 @@ def display_title(j: Job) -> str:
 
 def meta(j: Job) -> str:
     fit = f"description: {j.fit}" if j.fit else ""
-    return " · ".join(x for x in [j.location, experience_label(j), j.dutch, fit, j.posted] if x)
+    return " · ".join(x for x in [j.early, j.location, experience_label(j), j.dutch, fit, j.posted] if x)
 
 
 def group_by_company(jobs: list[Job]) -> dict[str, list[Job]]:

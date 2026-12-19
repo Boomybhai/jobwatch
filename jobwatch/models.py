@@ -32,6 +32,7 @@ class Job:
     found: str = ""               # when jobwatch first showed it ("2026-10-13 15:05")
     fit: str = ""                 # description phrase that made a generic title count ("chemical engineering")
     dutch: str = ""               # "" | "basic Dutch OK" (description accepts basic/intermediate Dutch)
+    early: str = ""               # "" | "early career" | "no experience needed" - starred for that reason
 
     def __post_init__(self) -> None:
         if not self.id:

@@ -107,7 +107,7 @@ class State:
             if (j.company, j.id) not in have:
                 shown.append({"company": j.company, "id": j.id, "title": j.title, "url": j.url,
                               "location": j.location, "posted": j.posted, "years": j.years,
-                              "favourite": j.favourite, "fit": j.fit, "dutch": j.dutch, "found": now.isoformat(timespec="seconds")})
+                              "favourite": j.favourite, "fit": j.fit, "dutch": j.dutch, "early": j.early, "found": now.isoformat(timespec="seconds")})
         cutoff = now.timestamp() - keep_hours * 3600
         self.data["shown"] = [x for x in shown if datetime.fromisoformat(x["found"]).timestamp() >= cutoff]
 
@@ -124,7 +124,7 @@ class State:
                 continue
             out.append(Job(company=x["company"], title=x["title"], url=x["url"], location=x.get("location", ""),
                            posted=x.get("posted", ""), id=x["id"], years=x.get("years"),
-                           favourite=bool(x.get("favourite")), fit=x.get("fit", ""), dutch=x.get("dutch", ""), repeat=True,
+                           favourite=bool(x.get("favourite")), fit=x.get("fit", ""), dutch=x.get("dutch", ""), early=x.get("early", ""), repeat=True,
                            found=found.astimezone().strftime("%a %H:%M")))
         return out
 

@@ -1018,6 +1018,83 @@ favourite_keywords:
   - simulation engineer
   - cfd engineer
 
+# EARLY-CAREER STARS (added 2026-12-19 on request). A job that already passes every filter
+# above and below is starred (⭐, higher phone priority) when its title names a graduate /
+# early-career programme, or its description says outright that no prior experience is
+# needed. These lists never let a job through on their own - a graduate programme in
+# finance is still dropped. The alert shows why: "early career" / "no experience needed".
+early_career_title_keywords:
+  - early career
+  - early careers
+  - early-career
+  - early-careers
+  - graduate programme
+  - graduate program
+  - graduate programmes
+  - graduate programs
+  - graduate scheme
+  - graduate trainee
+  - graduate traineeship
+  - young graduate
+  - young graduates
+  - young professional programme
+  - young professional program
+  - young professionals programme
+  - young professionals program
+  - management trainee
+  - traineeship
+  - trainee programme
+  - trainee program
+  - traineeprogramma
+  - starterstraject
+  - startersprogramma
+  - starters programma
+  - graduate rotational programme
+  - rotational programme
+  - rotational program
+no_experience_phrases:
+  - no prior experience
+  - no previous experience
+  - no experience required
+  - no experience is required
+  - no experience necessary
+  - no experience is necessary
+  - no experience needed
+  - no experience is needed
+  - no work experience required
+  - no work experience is required
+  - no work experience necessary
+  - no work experience needed
+  - no professional experience required
+  - no professional experience is required
+  - prior experience is not required
+  - prior experience is not necessary
+  - previous experience is not required
+  - previous experience is not necessary
+  - work experience is not required
+  - work experience is not necessary
+  - experience is not required
+  - experience is not necessary
+  - geen ervaring vereist
+  - geen ervaring nodig
+  - geen werkervaring vereist
+  - geen werkervaring nodig
+  - geen eerdere ervaring
+  - geen eerdere werkervaring
+  - geen voorafgaande ervaring
+  - ervaring is niet vereist
+  - ervaring is niet nodig
+  - werkervaring is niet vereist
+  - werkervaring is niet nodig
+  - ervaring is geen vereiste
+  - werkervaring is geen vereiste
+  - aucune expérience requise
+  - aucune expérience n'est requise
+  - aucune expérience préalable
+  - pas d'expérience requise
+  - pas d'expérience préalable requise
+  - expérience non requise
+
 # true  = ONLY alert on favourites (chemical / process engineering titles)
 # false = alert on everything that passes section 1, favourites starred and listed first
 only_favourites: true

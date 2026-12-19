@@ -53,6 +53,8 @@ class Settings:
     esg_description_keywords: list[str] = field(default_factory=list)  # ...the description names one of these
     academic_groups: list[str] = field(default_factory=list)   # companies.csv groups read as universities:
     academic_generic_keywords: list[str] = field(default_factory=list)  # ...these favourites need a description fit there
+    early_career_title_keywords: list[str] = field(default_factory=list)  # graduate programmes etc.: starred
+    no_experience_phrases: list[str] = field(default_factory=list)  # "no prior experience required": starred
 
 
 def load_settings(path: str | Path) -> Settings:
@@ -69,6 +71,8 @@ def load_settings(path: str | Path) -> Settings:
     s.esg_description_keywords = [k.lower() for k in (s.esg_description_keywords or [])]
     s.academic_groups = [str(k).strip().lower() for k in (s.academic_groups or [])]
     s.academic_generic_keywords = [k.lower() for k in (s.academic_generic_keywords or [])]
+    s.early_career_title_keywords = [k.lower() for k in (s.early_career_title_keywords or [])]
+    s.no_experience_phrases = [k.lower() for k in (s.no_experience_phrases or [])]
     s.location_keywords = [k.lower() for k in s.location_keywords]
     s.foreign_location_keywords = [k.lower() for k in s.foreign_location_keywords]
     import os

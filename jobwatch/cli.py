@@ -14,7 +14,7 @@ from .enrich import enrich
 from .config import load_companies, load_settings, passes_priority
 from .fetch import Fetcher
 from .experience import annotate_experience, job_description
-from .filters import (description_fit, dutch_requirement, experience_ok, is_academic, is_esg, is_favourite,
+from .filters import (description_fit, dutch_requirement, early_career, experience_ok, is_academic, is_esg, is_favourite,
                       is_relevant, location_verdict, resolve_location)
 from .models import Job
 from .state import State
@@ -146,6 +146,9 @@ def run(args: argparse.Namespace) -> int:
                     if not experience_ok(j, settings):
                         log.info("    skipped (asks %s+ years): %s", j.years, j.title)
                         continue
+                j.early = early_career(j, settings)
+                if j.early:
+                    j.favourite = True   # starred: sent at the higher phone priority
                 relevant.append(j)
             new_relevant.extend(relevant)
             log.info(

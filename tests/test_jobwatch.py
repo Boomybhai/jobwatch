@@ -2545,3 +2545,42 @@ def test_job_page_title_from_json_ld_is_unescaped():
             '"title": "Superviseur HSE \\u2013 Pr&#233;paration d&#39;Arr&#234;t (H/F)"}</script></head>'
             '<body><h1>x</h1></body></html>')
     assert parse_job_page(page)["title"] == "Superviseur HSE \u2013 Pr\u00e9paration d'Arr\u00eat (H/F)"
+
+
+@pytest.mark.parametrize(
+    "title,description,reason",
+    [
+        ("ASM Global Early Careers | Engineering & Technology", "", "early career"),
+        ("Engineer, Field Process (New Graduate /Early-Career)", "", "early career"),
+        ("Graduate Programme Process Engineering 2027", "", "early career"),
+        ("Traineeship Procestechnologie", "", "early career"),
+        ("Process Engineer", "We train you on the job. No prior experience required.", "no experience needed"),
+        ("Procesoperator", "Werkervaring is niet\n vereist, wel een diploma.", "no experience needed"),
+        ("Ingénieur procédés", "Aucune expérience requise.", "no experience needed"),
+        ("Process Engineer", "You have 3+ years of experience in a chemical plant.", ""),
+        ("Junior Process Engineer", "", ""),           # 'junior' alone is not a programme
+        ("Graduate Process Engineer", "", ""),         # nor is 'graduate' alone
+    ],
+)
+def test_early_career(settings, title, description, reason):
+    from jobwatch.filters import early_career
+    assert early_career(Job("X", title, "u", description=description), settings) == reason
+
+
+def test_early_career_label_shown_and_kept_for_repeats(tmp_path):
+    from jobwatch.notify import meta
+    from jobwatch.state import State
+    j = Job("ASM", "ASM Global Early Careers", "https://x/1", location="Almere", favourite=True, early="early career")
+    assert meta(j).startswith("early career · Almere")
+    st = State(tmp_path / "s.json")
+    st.remember_shown([j])
+    (r,) = st.shown_within(24)
+    assert r.early == "early career" and r.favourite
+
+
+def test_description_fit_accented_keyword(settings):
+    """'bèta' used to be compared as 'bèta | beta' and never matched."""
+    from jobwatch.filters import description_fit
+    assert description_fit("Je hebt een bèta-opleiding afgerond.", settings, ["bèta"]) == "bèta"
+    assert description_fit("Je hebt een beta opleiding afgerond.", settings, ["bèta"]) == "bèta"
+    assert description_fit("Je hebt een alpha opleiding.", settings, ["bèta"]) == ""
