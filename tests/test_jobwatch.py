@@ -2154,6 +2154,17 @@ def test_talentsoft_offre_de_emploi_links_are_recognised():
         "https://jobs.ores.be/offre-de-emploi/emploi-technicien-electricien-namur-gedinne-h-f-x_3115.aspx")]
 
 
+def test_talentsoft_english_board_skips_rss_and_basket_links():
+    # Cerba Healthcare (Talentsoft /job/ board) shows "RSS and other feeds" and a saved-jobs basket
+    from jobwatch.adapters import parse_html_jobs
+    base = "https://cerbahealthcare-career.talent-soft.com/job/list-of-all-jobs.aspx?LCID=2057"
+    html = ('<a href="/job/my-basket-of-jobs.aspx">Selection: 0 vacancy(s)</a>'
+            '<a href="/job/all-rss-feeds.aspx">RSS and other feeds</a>'
+            '<a href="/job/job-business-controller-rotterdam_23646.aspx">Business Controller - Rotterdam</a>')
+    jobs = parse_html_jobs(html, base, "Cerba")
+    assert [j.title for j in jobs] == ["Business Controller - Rotterdam"]
+
+
 def test_html_reads_werkenbij_links_without_hyphen():
     # Euroma lists vacancies at /nl/werkenbij/<slug> (no hyphen, no "vacature" in the link)
     from jobwatch.adapters import parse_html_jobs
@@ -2602,3 +2613,19 @@ def test_description_fit_accented_keyword(settings):
     assert description_fit("Je hebt een bèta-opleiding afgerond.", settings, ["bèta"]) == "bèta"
     assert description_fit("Je hebt een beta opleiding afgerond.", settings, ["bèta"]) == "bèta"
     assert description_fit("Je hebt een alpha opleiding.", settings, ["bèta"]) == ""
+
+
+def test_resolve_upgrades_cached_http_feed_when_discovery_fails(monkeypatch):
+    # discovery failing must not keep an old http:// sitemap (port 80 times out from the runner)
+    from jobwatch import discover as d
+    from jobwatch.models import Company
+
+    def boom(f, company):
+        raise ConnectionError("timeout")
+
+    monkeypatch.setattr(d, "discover", boom)
+    company = Company(name="Example", url="https://www.example.com/main/")
+    cache = {"discovered": {"from": company.url, "adapter": "sitemap", "url": "http://www.example.com/sitemap.xml",
+                            "at": "2000-01-01T00:00:00+00:00", "v": d.DISCOVER_VERSION}}
+    got = d.resolve(None, company, cache)
+    assert (got.adapter, got.url) == ("sitemap", "https://www.example.com/sitemap.xml")

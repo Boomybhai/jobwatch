@@ -770,8 +770,10 @@ ATS_JOBLINK_RE = re.compile(r"\.emply\.com/ad/[^/?]+", re.I)
 # a link back to the listing page itself that only sets filters or paging
 # ("…/vacatures?f[0]=field:254", "?region=…&page=2") is not a job; "?id=123" can be
 _ID_PARAM_RE = re.compile(r"(^|_)(id|job|jobid|vacancy|vacature|vacatureid|req|reqid|position|positionid|ref)$", re.I)
-# job-alert sign-ups and RSS feed pages (Talentsoft: /offre-de-emploi/tous-les-flux-rss.aspx) are not jobs
-_ALERT_PATH_RE = re.compile(r"(?:job|vacature|vacancy)[-_]?alerts?/?$|[/-]rss(?:\.\w+)?/?$", re.I)
+# job-alert sign-ups, RSS feed pages and saved-jobs baskets are not jobs (Talentsoft:
+# /offre-de-emploi/tous-les-flux-rss.aspx, /job/all-rss-feeds.aspx, /job/my-basket-of-jobs.aspx)
+_ALERT_PATH_RE = re.compile(r"(?:job|vacature|vacancy)[-_]?alerts?/?$|[/-]rss(?:[-_]feeds?)?(?:\.\w+)?/?$|"
+                            r"basket-of-jobs(?:\.\w+)?/?$", re.I)
 
 
 def _is_filter_link(parts, base_url: str) -> bool:

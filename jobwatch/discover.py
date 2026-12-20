@@ -375,6 +375,10 @@ def resolve(f: Fetcher, company: Company, cache: dict, force: bool = False) -> C
         except Exception as exc:
             log.debug("%s: discovery failed: %s", company.name, exc)
             adapter, url = (hit["adapter"], hit["url"]) if hit and hit.get("from") == company.url else ("html", company.url)
+            if company.url.lower().startswith("https://") and url.lower().startswith("http://"):
+                # an older result may hold an http:// sitemap from robots.txt (pepsicojobs.com);
+                # port 80 times out from the cloud runner, so keep it from sticking forever
+                url = "https://" + url[len("http://"):]
         cache["discovered"] = {"from": company.url, "adapter": adapter, "url": url,
                                "at": now.isoformat(timespec="seconds"), "v": DISCOVER_VERSION}
         hit = cache["discovered"]
