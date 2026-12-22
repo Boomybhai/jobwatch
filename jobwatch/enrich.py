@@ -74,6 +74,17 @@ def _location(posting: dict) -> str:
 _PLACE_CLASS_RE = re.compile(r"job.*(countr(?:y|ies)|location|city)|(countr(?:y|ies)|location|city).*job", re.I)
 
 
+_US_STATE_NAMES = (
+    "Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Hawaii|Idaho|"
+    "Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|"
+    "Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|"
+    "North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|"
+    "South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming"
+)
+# "City, Wisconsin" - a state name after a comma ends the place text (Georgia is left out: a country too)
+_US_STATE_NAME_RE = re.compile(r",\s*(?:" + _US_STATE_NAMES + r")\s*$")
+
+
 def _drop_pickers(soup) -> None:
     """Remove country/language pickers: their option lists name every country on earth."""
     for t in soup.find_all(["select", "option", "datalist"]):
@@ -119,6 +130,9 @@ def _page_location(soup) -> str:
                 country = text
             if country and city:
                 break
+    if not city and _US_STATE_NAME_RE.search(country):
+        # "Racine, Wisconsin" (Radancy/TalentBrew job headers): a US state, not a country
+        country += ", United States"
     if len(country) > 60 or not _names_country(country):
         return ""  # not a place we recognise (a "Location" label, a filter button...) -> don't guess
     return ", ".join(dict.fromkeys(x for x in (city, country) if x))

@@ -2629,3 +2629,23 @@ def test_resolve_upgrades_cached_http_feed_when_discovery_fails(monkeypatch):
                             "at": "2000-01-01T00:00:00+00:00", "v": d.DISCOVER_VERSION}}
     got = d.resolve(None, company, cache)
     assert (got.adapter, got.url) == ("sitemap", "https://www.example.com/sitemap.xml")
+
+
+def test_job_page_location_us_state_header_is_abroad():
+    # jobs.scjohnson.com (Radancy): the header says "Racine, Wisconsin" and the page's related
+    # jobs mention the Netherlands - the job must not be kept as a Dutch one
+    from jobwatch.enrich import parse_job_page
+    from jobwatch.filters import location_verdict
+    html = ("<html><body><h1>Material and Waste Management Coordinator</h1>"
+            '<p class="ajd_header__location ajd_header__job-info">Racine, Wisconsin</p>'
+            "<p>" + "Coordinate material handling and waste streams at the plant. " * 10 + "</p>"
+            "<p>Other jobs: Mijdrecht, Netherlands</p></body></html>")
+    info = parse_job_page(html)
+    assert info["location"] == "Racine, Wisconsin, United States"
+    s = Settings(location_keywords=["netherlands"], foreign_location_keywords=["united states"])
+    url = "https://jobs.scjohnson.com/en/job/racine/material-and-waste-management-coordinator/5362/1"
+    job = Job("S.C. Johnson", info["title"], url, location=info["location"], description=info["description"])
+    assert location_verdict(job, s, use_page=True) == "drop"
+    # plain Dutch places are unaffected
+    nl = parse_job_page(html.replace("Racine, Wisconsin", "Mijdrecht, Netherlands"))
+    assert nl["location"] == "Mijdrecht, Netherlands"
