@@ -144,7 +144,8 @@ def parse_job_page(html: str) -> dict:
     found = {"title": "", "location": "", "description": ""}
     for tag in soup.find_all("script", type="application/ld+json"):
         try:
-            data = json.loads(tag.string or tag.get_text() or "")
+            # strict=False: raw tabs/newlines inside strings are common (Unilever/TalentBrew)
+            data = json.loads(tag.string or tag.get_text() or "", strict=False)
         except Exception:
             continue
         for p in _postings(data):

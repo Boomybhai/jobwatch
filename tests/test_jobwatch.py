@@ -2649,3 +2649,17 @@ def test_job_page_location_us_state_header_is_abroad():
     # plain Dutch places are unaffected
     nl = parse_job_page(html.replace("Racine, Wisconsin", "Mijdrecht, Netherlands"))
     assert nl["location"] == "Mijdrecht, Netherlands"
+
+
+def test_job_page_json_ld_with_raw_tab_is_read():
+    # careers.unilever.com (TalentBrew): the JSON-LD description holds a raw tab, which strict
+    # JSON rejects; the Englewood Cliffs (US) job was then alerted as "Netherlands"
+    from jobwatch.enrich import parse_job_page
+    ld = ('{"@context":"http://schema.org","@type":"JobPosting","title":"Associate Scientist",'
+          '"description":"What you will do:\t- Execute R&D activities",'
+          '"jobLocation":[{"@type":"Place","address":{"@type":"PostalAddress",'
+          '"addressLocality":"Englewood Cliffs","addressCountry":"United States of America"}}]}')
+    html = f'<html><head><script type="application/ld+json">{ld}</script></head><body><h1>x</h1></body></html>'
+    info = parse_job_page(html)
+    assert info["title"] == "Associate Scientist"
+    assert info["location"] == "Englewood Cliffs, United States of America"
