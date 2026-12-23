@@ -118,6 +118,7 @@ def settings():
         ("Finance Business Partner", "", False),               # no include keyword
         ("Reachtruckchauffeur in weert hvk", "", False),       # driver compound, despite "hvk"
         ("HVK Adviseur", "", True),                            # safety title still kept
+        ("MAGAZIJNIER CHEMIE - VAST CONTRACT", "Beveren, Belgium", False),  # warehouse job
     ],
 )
 def test_is_relevant(settings, title, location, ok):

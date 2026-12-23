@@ -547,6 +547,8 @@ exclude_keywords:
   - heftruck
   - orderpicker
   - magazijnmedewerker
+  # Flemish warehouse worker (2026-12-23: "MAGAZIJNIER CHEMIE" matched "chemie")
+  - magazijnier
   # "research" is an R&D word (2026-12-07), but these research titles are not R&D
   - market research
   - marktonderzoek
