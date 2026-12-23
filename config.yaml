@@ -604,6 +604,14 @@ academic_generic_keywords:
   - doctoral researcher
   - engd
   - pdeng
+# Sentences with one of these phrases are left out when a university job's description is
+# checked: they belong to a faculty's standard "about us" paragraph, which names every field
+# the faculty works in ("... traffic and transport, water technology, and delta technology").
+# Added 2026-12-23 after two TU Delft concrete PhD/postdoc jobs matched "water technology" there.
+academic_ignore_phrases:
+  - water technology, and delta technology
+  - climate change, energy transition, resource availability
+  - research groups in the following
 
 # ---------------------------------------------------------- LANGUAGE
 # true = drop jobs whose description clearly demands fluent / native Dutch

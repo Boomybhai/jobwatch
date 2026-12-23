@@ -2664,3 +2664,17 @@ def test_job_page_json_ld_with_raw_tab_is_read():
     info = parse_job_page(html)
     assert info["title"] == "Associate Scientist"
     assert info["location"] == "Englewood Cliffs, United States of America"
+
+
+def test_academic_faculty_blurb_is_not_a_description_fit(settings):
+    """TU Delft's civil-engineering faculty paragraph ("... traffic and transport, water
+    technology, and delta technology") made two concrete PhD/postdoc jobs alert."""
+    from jobwatch.filters import description_fit, drop_boilerplate
+    text = ("You will model eigenstresses in reinforced concrete. Faculty of Civil Engineering and "
+            "Geosciences The Faculty (CEG) is committed to research in civil engineering, applied earth "
+            "sciences, traffic and transport, water technology, and delta technology. Conditions apply.")
+    s = load_settings(Path(__file__).resolve().parents[1] / "config.yaml")
+    assert description_fit(text, s) == "water technology"
+    assert description_fit(drop_boilerplate(text, s.academic_ignore_phrases), s) == ""
+    kept = "You hold an MSc in chemical engineering. " + text
+    assert description_fit(drop_boilerplate(kept, s.academic_ignore_phrases), s) != ""

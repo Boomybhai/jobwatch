@@ -350,6 +350,16 @@ def description_fit(text: str, settings: Settings, keywords: list[str] | None = 
     return ""
 
 
+def drop_boilerplate(text: str, phrases: list[str]) -> str:
+    """The text without the sentences that contain one of the phrases - e.g. a faculty's
+    standard "about us" paragraph, which names every field the faculty works in."""
+    if not text or not phrases:
+        return text
+    phrases = _variants(phrases)
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    return " ".join(x for x in sentences if not _contains_any(_fold(x.lower()), phrases))
+
+
 def is_favourite(job: Job, settings: Settings, academic: bool = False) -> bool:
     """At a university (academic=True) a generic research title - "PhD candidate", "Postdoc",
     "Researcher" - is not enough on its own: every faculty posts those. It then needs a field
