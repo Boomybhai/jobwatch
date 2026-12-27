@@ -2,6 +2,23 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
+# query parameters that change on every visit (session stamps); dropped from job ids
+# so the same link isn't counted as a new job each run. eArcu portals add "pagestamp".
+VOLATILE_PARAMS = {"pagestamp"}
+
+
+def stable_id(url: str) -> str:
+    """The URL without session-stamp query parameters."""
+    if "?" not in url:
+        return url
+    parts = urlsplit(url)
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+             if k.lower() not in VOLATILE_PARAMS]
+    if len(query) == len(parse_qsl(parts.query, keep_blank_values=True)):
+        return url
+    return urlunsplit(parts._replace(query=urlencode(query)))
 
 
 @dataclass
@@ -35,8 +52,7 @@ class Job:
     early: str = ""               # "" | "early career" | "no experience needed" - starred for that reason
 
     def __post_init__(self) -> None:
-        if not self.id:
-            self.id = self.url or self.title
+        self.id = stable_id(self.id or self.url) or self.title
 
 
 @dataclass

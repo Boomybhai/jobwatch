@@ -2678,3 +2678,17 @@ def test_academic_faculty_blurb_is_not_a_description_fit(settings):
     assert description_fit(drop_boilerplate(text, s.academic_ignore_phrases), s) == ""
     kept = "You hold an MSc in chemical engineering. " + text
     assert description_fit(drop_boilerplate(kept, s.academic_ignore_phrases), s) != ""
+
+
+def test_job_id_ignores_session_pagestamp():
+    from jobwatch.models import Job
+    base = "https://jobs-eu.example.com/mce/vacancy/find/results/action/posbrowser_resetto/"
+    a = Job("X", "Engineering", base + "?filter_poscodelist2=444&pagestamp=3949640e-bfa1")
+    b = Job("X", "Engineering", base + "?filter_poscodelist2=444&pagestamp=5ca98b14-2e35")
+    assert a.id == b.id == base + "?filter_poscodelist2=444"
+    assert a.url.endswith("3949640e-bfa1")  # the link itself is kept
+    plain = "https://example.com/jobs/12?ref=abc"
+    assert Job("X", "t", plain).id == plain
+    explicit = Job("X", "t", base + "?pagestamp=1", id=base + "?pagestamp=1")
+    assert explicit.id == base
+    assert Job("X", "t", "", id="REQ-42").id == "REQ-42"
