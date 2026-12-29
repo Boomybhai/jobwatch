@@ -53,6 +53,7 @@ FOREIGN_COUNTRIES = [
     "australia", "new zealand", "saudi arabia", "united arab emirates", "qatar", "south africa",
     "egypt", "israel", "turkey", "türkiye", "south korea", "taiwan", "lithuania", "latvia", "estonia",
     "slovakia", "slovenia", "croatia", "bulgaria", "serbia", "luxembourg", "india",
+    "pakistan", "bangladesh", "sri lanka", "hong kong", "iraq", "nigeria", "morocco", "peru",
 ]
 # Country codes in location fields ("CH - Visp", "Cardiff, gb", "Dammam, SAU", "GBR-Norfolk").
 WANTED_CODES = {"nl", "nld", "be", "bel"}

@@ -785,6 +785,22 @@ def test_enrich_reads_jobposting_location():
     assert j.description.startswith("Starter role.")
 
 
+def test_enrich_dutch_successfactors_page_abroad_is_dropped(settings):
+    # FrieslandCampina's plain sitemap -> job page redirected to nl_NL: the heading carries
+    # "Functietitel:" and the Dutch page template must not make a job in Pakistan look Dutch
+    from jobwatch.enrich import enrich
+    body = ("Drive the deployment of Continuous Improvement initiatives. " * 8 +
+            "The position reports to Performance Excellence Manager Pakistan. "
+            "Solliciteer direct voor deze vacature van de functie bij ons en met een contract voor het werk "
+            "op de locatie als je wilt, wij zijn een organisatie die werkt aan een betere wereld. ")
+    page = f"<html><h1>Functietitel: Continuous Improvement Specialist</h1><p>{body}</p></html>"
+    url = "https://mycareers.frieslandcampina.com/job/Sahiwal-Continuous-Improvement-Specialist-57400/1381109557/"
+    j = Job("FrieslandCampina", "Sahiwal Continuous Improvement Specialist 57400", url)
+    enrich(SiteFetcher({url: page}), j)
+    assert j.title == "Continuous Improvement Specialist"
+    assert location_verdict(j, settings, use_page=True) == "drop"
+
+
 def test_phone_notify_sends_every_posting_and_saves_list(monkeypatch, tmp_path):
     sent = []
 

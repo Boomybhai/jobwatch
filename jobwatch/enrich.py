@@ -194,6 +194,10 @@ def enrich(f: Fetcher, job: Job) -> None:
     except Exception as exc:
         log.debug("couldn't read %s: %s", job.url, exc)
         return
+    if info["title"]:
+        # SuccessFactors pages in another language label the heading ("Functietitel: ...")
+        from .adapters import SF_TITLE_LABEL_RE  # local import avoids a cycle
+        info["title"] = SF_TITLE_LABEL_RE.sub("", info["title"], count=1).strip()
     if info["title"] and 4 <= len(info["title"]) <= 140:
         job.title = info["title"]
     if info["location"] and not job.location:
