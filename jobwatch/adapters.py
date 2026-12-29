@@ -55,6 +55,39 @@ def detect_adapter(url: str) -> str:
     return "html"
 
 
+# ------------------------------------------------- Symfony "/api/vacancy/" sites
+def fetch_vacancyapi(f: Fetcher, company: Company, max_jobs: int) -> list[Job]:
+    """Recruitment sites (tatasteeljobs.nl) that load their vacancy list from /api/vacancy/
+    with JavaScript: the page's HTML has no job links and the sitemap lags behind.
+    The feed answers JSON only to XHR requests; pageSize lifts its 14-per-page default."""
+    parts = urlsplit(company.url)
+    base = f"{parts.scheme}://{parts.netloc}"
+    size = max(max_jobs, 50)
+    jobs: list[Job] = []
+    page = 1
+    while True:
+        data = f.get_json(f"{base}/api/vacancy/?pageSize={size}&pageNumber={page}",
+                          headers={"X-Requested-With": "XMLHttpRequest"})
+        rows = data.get("vacancies") or []
+        for v in rows:
+            if v.get("internal_vacancy"):
+                continue
+            vid, slug = v.get("id"), v.get("slug") or ""
+            jobs.append(Job(
+                company=company.name,
+                title=(v.get("title") or "").strip(),
+                url=f"{base}/vacature/{vid}/{slug}".rstrip("/"),
+                location=", ".join(x for x in [v.get("city"), "Netherlands" if parts.netloc.endswith(".nl") else ""] if x),
+                posted=v.get("created", ""),
+                id=f"{base}/vacature/{vid}",
+            ))
+        meta = data.get("meta") or {}
+        if not rows or page >= int(meta.get("totalPageCount") or 1) or len(jobs) >= max_jobs * 3:
+            break
+        page += 1
+    return jobs
+
+
 # ----------------------------------------------------------------- Workday
 def workday_endpoint(url: str) -> tuple[str, str, str]:
     """Return (api_url, public_base, site) for a Workday careers URL."""
@@ -1077,6 +1110,8 @@ def check_company(f: Fetcher, company: Company, max_jobs: int = 200) -> CheckRes
             return CheckResult(company, fetch_hibob(f, company), method=adapter)
         if adapter == "sitemap":
             return CheckResult(company, fetch_sitemap(f, company), method=adapter)
+        if adapter == "vacancyapi":
+            return CheckResult(company, fetch_vacancyapi(f, company, max_jobs), method=adapter)
         jobs, method = fetch_html(f, company)
         return CheckResult(company, jobs, method=method)
     except Exception as exc:  # one broken site must never stop the run

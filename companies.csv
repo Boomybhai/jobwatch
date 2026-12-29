@@ -63,7 +63,7 @@ SABIC Limburg B.V.,High,Chemicals & process,https://jobs.sabic.com/,no,successfa
 SBM Offshore Amsterdam B.V.,High,Offshore & upstream,https://careers.sbmoffshore.com/go/The-Netherlands/8785302/,yes,auto,auto,Careers page (NL),
 Sitech Services B.V.,High,Chemicals & process,https://www.werkenbijsitech.nl/,yes,auto,auto,Careers page,"2026-11-29: now Ebert HERA B.V. (IND recognised sponsor, KvK 90348524); vacancies page still on werkenbijsitech.nl"
 Stamicarbon B.V.,High,Chemicals & process,https://www.stamicarbon.com/vacancies,yes,auto,auto,Vacancies page,
-Tata Steel IJmuiden B.V.,High,"Metals, minerals & building materials",https://www.tatasteeljobs.nl/vacatures,yes,html,auto,Open application,"adapter=html: site sitemap only refreshes daily, so new jobs were missed"
+Tata Steel IJmuiden B.V.,High,"Metals, minerals & building materials",https://www.tatasteeljobs.nl/vacatures,yes,vacancyapi,auto,Open application,"adapter=vacancyapi: the page loads its list from /api/vacancy/ by JavaScript (html saw 1 link from Dec 2026), and the sitemap lags"
 Technip Energies International B.V.,High,"Engineering, consulting & inspection",https://hcxg.fa.em2.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs,yes,auto,auto,Oracle Cloud job feed,
 Teijin Aramid B.V.,High,Chemicals & process,https://www.teijinaramid.com/nl/careers/vacatures,yes,auto,auto,Careers page (NL),careers URL found by web search 2026-11-03
 TenneT TSO,High,"Energy, fuels & gases",https://www.werkenbijtennet.nl/en,yes,auto,auto,Careers page,
@@ -211,7 +211,7 @@ Sweco Nederland B.V.,Medium,"Engineering, consulting & inspection",https://werke
 Synthomer Middelburg B.V.,Medium,Chemicals & process,https://www.synthomer.com/careers,yes,auto,auto,Careers page,
 Synthon B.V.,Medium,"Pharma, biotech & medtech",https://synthon.easycruit.com/,yes,auto,auto,Careers page,
 TAQA Energy B.V.,Medium,Offshore & upstream,https://taqa.homerun.co/,yes,auto,auto,Careers page,careers URL found by web search 2026-11-03
-Tata Steel Nederland Technology B.V.,Medium,"Metals, minerals & building materials",https://www.tatasteeljobs.nl/vacatures,yes,html,auto,Careers site (moved from werkenbijtatasteel.nl),"adapter=html: site sitemap only refreshes daily, so new jobs were missed"
+Tata Steel Nederland Technology B.V.,Medium,"Metals, minerals & building materials",https://www.tatasteeljobs.nl/vacatures,yes,vacancyapi,auto,Careers site (moved from werkenbijtatasteel.nl),"adapter=vacancyapi: the page loads its list from /api/vacancy/ by JavaScript (html saw 1 link from Dec 2026), and the sitemap lags"
 Tate & Lyle Netherlands B.V.,Medium,Food ingredients & agri-processing,https://careers.tateandlyle.com/global/en,yes,auto,auto,Careers page (global — filter Koog aan de Zaan),
 Tauw B.V.,Medium,"Engineering, consulting & inspection",https://www.werkenbijtauw.nl/vacatures/,yes,auto,auto,Open application,
 Teva Pharmaceuticals Europe B.V.,Medium,"Pharma, biotech & medtech",https://www.careers.teva/careers?domain=tevapharm.com&location=Netherlands,yes,eightfold,auto,Eightfold job feed (NL only),

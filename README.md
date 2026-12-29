@@ -143,7 +143,7 @@ Every 28 runs (about every 9 days), the email also lists any careers pages that 
 
 `name, priority, group, url, enabled, adapter, render, link_type, note`
 
-- `adapter`: leave this as `auto`. jobwatch works out which kind of site it is from the URL. You can force one of `workday`, `greenhouse`, `recruitee`, `smartrecruiters`, `workable`, `lever`, `personio`, `oracle`, `successfactors`, `eightfold`, `sitemap` or `html`.
+- `adapter`: leave this as `auto`. jobwatch works out which kind of site it is from the URL. You can force one of `workday`, `greenhouse`, `recruitee`, `smartrecruiters`, `workable`, `lever`, `personio`, `oracle`, `successfactors`, `eightfold`, `sitemap`, `vacancyapi` (sites like tatasteeljobs.nl that load their list from `/api/vacancy/`) or `html`.
   - `successfactors`: add `?employer=Name` to the URL to keep only one employer's jobs on a site shared by a group (see DFE Pharma).
   - `eightfold`: the URL needs `?domain=<company domain>`; add `&location=Netherlands` to only read jobs in one country.
 - `render`: `auto` uses headless Chrome only when the plain page shows no job links. `always` and `never` do what they say.

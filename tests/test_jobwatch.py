@@ -2708,3 +2708,27 @@ def test_job_id_ignores_session_pagestamp():
     explicit = Job("X", "t", base + "?pagestamp=1", id=base + "?pagestamp=1")
     assert explicit.id == base
     assert Job("X", "t", "", id="REQ-42").id == "REQ-42"
+
+
+def test_vacancyapi_reads_all_pages():
+    base = "https://www.tatasteeljobs.nl"
+    pages = {
+        1: {"vacancies": [{"id": 898, "slug": "young-professional-proces-innovatietechnoloog",
+                           "title": "Young professional Proces & Innovatietechnoloog", "city": "IJmuiden",
+                           "created": "2026-12-28T14:30:37+01:00", "internal_vacancy": False},
+                          {"id": 5, "slug": "intern", "title": "Internal only", "internal_vacancy": True}],
+            "meta": {"totalPageCount": 2}},
+        2: {"vacancies": [{"id": 170, "slug": "operator", "title": "Operator", "city": "IJmuiden"}],
+            "meta": {"totalPageCount": 2}},
+    }
+
+    class F(FakeFetcher):
+        def get_json(self, url, **kw):
+            assert kw["headers"]["X-Requested-With"] == "XMLHttpRequest"
+            self.calls.append(url)
+            return pages[int(url.rsplit("pageNumber=", 1)[1])]
+
+    r = check_company(F(), Company("Tata Steel", f"{base}/vacatures", adapter="vacancyapi"), max_jobs=200)
+    assert [j.title for j in r.jobs] == ["Young professional Proces & Innovatietechnoloog", "Operator"]
+    assert r.jobs[0].url == f"{base}/vacature/898/young-professional-proces-innovatietechnoloog"
+    assert r.jobs[0].location == "IJmuiden, Netherlands"
