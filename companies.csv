@@ -207,7 +207,7 @@ SMART Photonics B.V.,Medium,High-tech & semiconductors,https://careers.smartphot
 Smurfit Westrock Parenco B.V.,Medium,Paper & packaging,https://www.werkenbijsmurfitwestrock.nl/,yes,auto,auto,Careers page (NL),
 Solarge International B.V.,Medium,Startups & scale-ups,https://solarge.com/,yes,auto,auto,Homepage - jobwatch follows its vacancies link,
 Stichting Wetsus,Medium,"Water, waste & circular",https://www.wetsus.nl/vacancies/,yes,auto,auto,Careers page,
-Sweco Nederland B.V.,Medium,"Engineering, consulting & inspection",https://werkenbijsweco.nl/,yes,auto,auto,Careers page,
+Sweco Nederland B.V.,Medium,"Engineering, consulting & inspection",https://www.sweco.nl/vacature/,yes,auto,auto,Careers page,2026-12-31: werkenbijsweco.nl now redirects to the sweco.nl/carriere landing page (0 jobs); /vacature/ leads to the vacancies sitemap (~150 vacancies)
 Synthomer Middelburg B.V.,Medium,Chemicals & process,https://www.synthomer.com/careers,yes,auto,auto,Careers page,
 Synthon B.V.,Medium,"Pharma, biotech & medtech",https://synthon.easycruit.com/,yes,auto,auto,Careers page,
 TAQA Energy B.V.,Medium,Offshore & upstream,https://taqa.homerun.co/,yes,auto,auto,Careers page,careers URL found by web search 2026-11-03
@@ -331,7 +331,7 @@ Sandoz B.V.,Low,"Pharma, biotech & medtech",https://sandoz.wd103.myworkdayjobs.c
 Saybolt Nederland B.V.,Low,"Engineering, consulting & inspection",https://www.corelab.com/careers,laptop,auto,auto,Careers page,"2026-11-27 paused: Workday blocks the GitHub runners (429 every run since Nov 24) - set enabled=yes to try again; 2026-12-01: enabled=laptop - checked by the laptop .exe, skipped on GitHub"
 SGS Nederland B.V.,Low,"Engineering, consulting & inspection",https://careers.smartrecruiters.com/SGS?country=nl,yes,smartrecruiters,auto,SmartRecruiters board (Netherlands filter in the link),careers URL found by web search 2026-11-03
 Signify Netherlands B.V.,Low,High-tech & semiconductors,https://www.careers.signify.com/global/en,laptop,auto,auto,Careers page (global — filter Netherlands),"2026-11-27 paused: Workday blocks the GitHub runners (429 every run since Nov 24) - set enabled=yes to try again; 2026-12-01: enabled=laptop - checked by the laptop .exe, skipped on GitHub"
-Sika Nederland B.V.,Low,"Coatings, materials & composites",https://nld.sika.com/,yes,auto,auto,Homepage - jobwatch follows its careers link,
+Sika Nederland B.V.,Low,"Coatings, materials & composites",https://nld.sika.com/nl/carriere/solliciteer.html,yes,html,always,Careers page (vacancies filled in by script),2026-12-31: homepage was read before (0 jobs); the site sitemap is not a job feed so adapter=html
 Software for Chemistry & Materials B.V.,Low,Chemicals & process,https://www.scm.com/,yes,auto,auto,Website,
 SolarDuck B.V.,Low,Startups & scale-ups,https://solarduck.tech/careers/,yes,auto,auto,Careers page,
 Solenis Netherlands B.V.,Low,"Water, waste & circular",https://www.solenis.com/en/careers/,laptop,auto,auto,Careers page,"2026-11-27 paused: Workday blocks the GitHub runners (429 every run since Nov 24) - set enabled=yes to try again; 2026-12-01: enabled=laptop - checked by the laptop .exe, skipped on GitHub"
