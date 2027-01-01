@@ -1679,6 +1679,18 @@ def test_successfactors_not_a_feed_says_so_instead_of_the_sitemal_error():
     res = check_company(F(), Company("AZ", "https://careers.allianz.com/", adapter="successfactors"))
     assert res.error and "no SuccessFactors job feed" in res.error and "500" not in res.error
 
+def test_successfactors_empty_feed_is_zero_jobs_not_an_error():
+    # careers.mbholdingco.com: /sitemap.xml is a valid but empty <urlset> while no jobs are open
+    class F(FakeFetcher):
+        def get(self, url, **kw):
+            self.calls.append(url)
+            if url.endswith("/sitemal.xml"):
+                raise RuntimeError("404 Not Found for " + url)
+            return type("R", (), {"text": '<?xml version="1.0"?><urlset xmlns="http://www.google.com/schemas/sitemap/0.9"></urlset>', "url": url})()
+    res = check_company(F(), Company("MB", "https://careers.mbholdingco.com/", adapter="successfactors"))
+    assert not res.error and res.method == "successfactors"
+
+
 def test_workday_keeps_earlier_pages_when_a_later_page_fails():
     class F(FakeFetcher):
         def post_json(self, url, payload):

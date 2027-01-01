@@ -558,7 +558,7 @@ def fetch_successfactors(f: Fetcher, company: Company, max_jobs: int) -> list[Jo
     base = f"{parts.scheme or 'https'}://{parts.netloc}"
     # ?employer=DFE keeps only that employer's jobs on a site shared by a group of companies
     employer = ((parse_qs(parts.query).get("employer") or [""])[0]).lower()
-    soup, first_exc = None, None
+    soup, first_exc, empty_feed = None, None, False
     for path in ("/sitemap.xml", "/sitemal.xml"):
         try:
             cand = BeautifulSoup(f.get(base + path).text, "xml")
@@ -571,7 +571,14 @@ def fetch_successfactors(f: Fetcher, company: Company, max_jobs: int) -> list[Jo
         if cand.find("item") or any("/job/" in (l.get_text() or "") for l in cand.find_all("loc")[:2000]):
             soup = cand
             break
+        # an empty <urlset/> or an <rss> without items is a feed with no open jobs right now
+        # (careers.mbholdingco.com in Dec 2026), not a missing feed
+        if path == "/sitemap.xml" and ((cand.find("urlset") and not cand.find("url"))
+                                       or (cand.find("rss") and not cand.find("item"))):
+            empty_feed = True
     if soup is None:
+        if empty_feed:
+            return []
         if first_exc:
             raise first_exc
         raise ValueError(f"no SuccessFactors job feed at {base}/sitemap.xml or /sitemal.xml")
